@@ -1,0 +1,485 @@
+/* Notification Center bell: a black tile with a green bell, sized like the header's other icon
+   buttons (28 × 28). On hover the colours swap (green tile, black bell) with a lift and glow; it
+   swings when something new arrives and nudges now and then while anything is unread. */
+
+.nc-bell {
+	--nc-green: #22c55e;
+	--nc-green-2: #10b981;
+	--nc-black: #111214;
+	--nc-black-2: #1c2a23; /* faint green in the black, so the idle drift still shows */
+	--nc-glow: rgba(34, 197, 94, 0.45);
+	--nc-badge: #f43f5e;
+	--nc-amber: #f59e0b;
+	--nc-ring-bg: var(--bg-color, #fff);
+
+	position: relative;
+	flex: none;
+	display: inline-grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	margin-right: 8px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	color: var(--nc-green);
+	cursor: pointer;
+	background: linear-gradient(135deg, var(--nc-black), var(--nc-black-2) 50%, var(--nc-black));
+	background-size: 220% 220%;
+	background-position: 0% 50%;
+	box-shadow:
+		0 1px 2px rgba(0, 0, 0, 0.12),
+		inset 0 1px 0 rgba(255, 255, 255, 0.35);
+	transition:
+		transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.3),
+		box-shadow 0.25s ease,
+		color 0.2s ease,
+		background-position 0.6s ease;
+	isolation: isolate;
+}
+/* soft sheen across the top half */
+.nc-bell::before {
+	content: "";
+	position: absolute;
+	inset: 1px 1px 50% 1px;
+	border-radius: 7px 7px 4px 4px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
+	pointer-events: none;
+	z-index: -1;
+}
+
+/* hover: lift, glow, shift the gradient, swing the bell */
+.nc-bell:hover {
+	transform: translateY(-2px) scale(1.06);
+	color: var(--nc-black);
+	background: linear-gradient(135deg, var(--nc-green), var(--nc-green-2));
+	box-shadow:
+		0 8px 18px -6px var(--nc-glow),
+		0 0 0 3px rgba(34, 197, 94, 0.16),
+		inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.nc-bell:hover .nc-bell-icon {
+	animation: nc-swing 0.7s ease-in-out;
+}
+.nc-bell:active {
+	transform: translateY(0) scale(0.96);
+	transition-duration: 0.1s;
+}
+.nc-bell:focus-visible {
+	outline: 2px solid var(--nc-green);
+	outline-offset: 3px;
+}
+/* on the Notification Center page itself, or while its popup is open */
+.nc-bell.nc-open,
+.nc-bell.nc-active {
+	background-position: 100% 50%;
+	box-shadow:
+		0 0 0 2px var(--nc-ring-bg),
+		0 0 0 4px var(--nc-green),
+		inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.nc-bell .nc-bell-icon {
+	margin: 0;
+	stroke: currentColor;
+	width: 16px;
+	height: 16px;
+	stroke-width: 2.2;
+	transform-origin: 50% 12%;
+}
+
+/* something new arrived: a proper ring */
+.nc-bell.nc-ring .nc-bell-icon {
+	animation: nc-ring 0.9s ease-in-out;
+}
+/* while anything is unread: a small nudge every few seconds, and a slow colour drift */
+.nc-bell.nc-has-unread:not(:hover):not(.nc-ring) .nc-bell-icon {
+	animation: nc-nudge 6s ease-in-out 2s infinite;
+}
+.nc-bell.nc-has-unread:not(:hover) {
+	animation: nc-drift 8s ease-in-out infinite;
+}
+
+/* unread count */
+.nc-bell .nc-badge {
+	position: absolute;
+	/* far enough in that the hover lift never pushes it past the window edge */
+	top: -5px;
+	right: -7px;
+	min-width: 16px;
+	height: 16px;
+	padding: 0 4px;
+	border-radius: 999px;
+	background: var(--nc-badge);
+	color: #fff;
+	font-size: 10px;
+	font-weight: 800;
+	line-height: 16px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	box-shadow: 0 0 0 2px var(--nc-ring-bg), 0 2px 6px rgba(244, 63, 94, 0.45);
+	transform: scale(0);
+	transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.5);
+	pointer-events: none;
+}
+.nc-bell .nc-badge.nc-show {
+	transform: scale(1);
+}
+/* halo that breathes out of the badge */
+.nc-bell .nc-badge.nc-show::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55);
+	animation: nc-halo 2.4s ease-out infinite;
+}
+.nc-bell:hover .nc-badge.nc-show {
+	transform: scale(1.12);
+}
+
+/* open pending alerts */
+.nc-bell .nc-pending-dot {
+	position: absolute;
+	bottom: -3px;
+	right: -3px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--nc-amber);
+	box-shadow: 0 0 0 2px var(--nc-ring-bg);
+	transform: scale(0);
+	transition: transform 0.25s ease;
+	pointer-events: none;
+}
+.nc-bell .nc-pending-dot.nc-show {
+	transform: scale(1);
+	animation: nc-blink 1.8s ease-in-out infinite;
+}
+
+@media (max-width: 767px) {
+	.nc-bell {
+		margin-right: 6px;
+	}
+}
+
+@keyframes nc-ring {
+	0%, 100% { transform: rotate(0); }
+	12% { transform: rotate(18deg); }
+	26% { transform: rotate(-15deg); }
+	40% { transform: rotate(10deg); }
+	54% { transform: rotate(-6deg); }
+	68% { transform: rotate(3deg); }
+}
+@keyframes nc-swing {
+	0%, 100% { transform: rotate(0); }
+	25% { transform: rotate(12deg); }
+	50% { transform: rotate(-10deg); }
+	75% { transform: rotate(4deg); }
+}
+/* still most of the time, a short wiggle at the start of each cycle */
+@keyframes nc-nudge {
+	0%, 14%, 100% { transform: rotate(0); }
+	3% { transform: rotate(12deg); }
+	6% { transform: rotate(-10deg); }
+	9% { transform: rotate(6deg); }
+	12% { transform: rotate(-3deg); }
+}
+@keyframes nc-drift {
+	0%, 100% { background-position: 0% 50%; }
+	50% { background-position: 100% 50%; }
+}
+@keyframes nc-halo {
+	0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+	70%, 100% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+}
+@keyframes nc-blink {
+	0%, 100% { transform: scale(1); opacity: 1; }
+	50% { transform: scale(0.8); opacity: 0.7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nc-bell,
+	.nc-bell *,
+	.nc-bell::before,
+	.nc-bell .nc-badge::after {
+		animation: none !important;
+		transition: none !important;
+	}
+	.nc-bell:hover {
+		transform: none;
+	}
+}
+
+/* ------------------------------------------------------------- popup */
+
+.nc-pop {
+	--nc-pop-bg: var(--surface-elevation-2, var(--card-bg, #fff));
+	--nc-pop-line: var(--outline-gray-2, var(--border-color, #e6e2d8));
+	--nc-pop-ink: var(--ink-gray-8, var(--text-color, #1c1b18));
+	--nc-pop-ink-2: var(--ink-gray-6, var(--text-muted, #57534a));
+	--nc-pop-ink-3: var(--ink-gray-5, var(--text-light, #8b8578));
+	--nc-pop-hover: var(--surface-gray-1, var(--subtle-fg, #f3f1ec));
+	--nc-pop-green: #16a34a;
+	--nc-pop-amber: #d97706;
+
+	position: fixed;
+	z-index: 1040;
+	display: flex;
+	flex-direction: column;
+	max-height: min(560px, calc(100vh - 80px));
+	border-radius: 14px;
+	background: var(--nc-pop-bg);
+	border: 1px solid var(--nc-pop-line);
+	box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.06);
+	color: var(--nc-pop-ink);
+	opacity: 0;
+	transform: translateY(-6px) scale(0.98);
+	transform-origin: calc(var(--nc-arrow-x, 90%)) top;
+	transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+}
+.nc-pop.nc-pop-in {
+	opacity: 1;
+	transform: none;
+}
+/* arrow pointing at the bell */
+.nc-pop::before {
+	content: "";
+	position: absolute;
+	top: -6px;
+	left: calc(var(--nc-arrow-x, 90%) - 6px);
+	width: 12px;
+	height: 12px;
+	background: var(--nc-pop-bg);
+	border-left: 1px solid var(--nc-pop-line);
+	border-top: 1px solid var(--nc-pop-line);
+	transform: rotate(45deg);
+	border-radius: 3px 0 0 0;
+}
+.nc-pop .icon {
+	margin: 0;
+	flex: none;
+	stroke: currentColor;
+}
+
+.nc-pop-head {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 14px 12px;
+	border-bottom: 1px solid var(--nc-pop-line);
+}
+.nc-pop .nc-pop-bell {
+	margin: 0;
+}
+.nc-pop-title {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	line-height: 1.25;
+}
+.nc-pop-title b {
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+.nc-pop-sub {
+	font-size: 12px;
+	color: var(--nc-pop-ink-3);
+}
+.nc-pop-readall {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--nc-pop-ink-2);
+	cursor: pointer;
+	transition: background 0.15s, color 0.15s;
+}
+.nc-pop-readall:hover:not(:disabled) {
+	background: var(--nc-pop-hover);
+	color: var(--nc-pop-green);
+}
+.nc-pop-readall:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.nc-pop-pending {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 10px 12px 2px;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--nc-pop-amber) 13%, transparent);
+	color: var(--nc-pop-amber);
+	font-size: 12.5px;
+	font-weight: 600;
+	text-align: left;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+.nc-pop-pending span {
+	flex: 1;
+}
+.nc-pop-pending:hover {
+	background: color-mix(in srgb, var(--nc-pop-amber) 20%, transparent);
+}
+
+.nc-pop-list {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 6px;
+	overscroll-behavior: contain;
+}
+.nc-pop-item {
+	position: relative;
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr) 14px;
+	gap: 10px;
+	align-items: start;
+	padding: 9px 8px;
+	border-radius: 10px;
+	cursor: pointer;
+	transition: background 0.12s;
+	outline: none;
+}
+.nc-pop-item:hover,
+.nc-pop-item:focus-visible {
+	background: var(--nc-pop-hover);
+}
+.nc-pop-avatar .avatar {
+	width: 28px;
+	height: 28px;
+}
+.nc-pop-type {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 8px;
+	background: var(--nc-pop-hover);
+	color: var(--nc-pop-ink-2);
+}
+.nc-pop-type-pending {
+	background: color-mix(in srgb, var(--nc-pop-amber) 14%, transparent);
+	color: var(--nc-pop-amber);
+}
+.nc-pop-text {
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--nc-pop-ink-2);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+}
+.nc-pop-unread .nc-pop-text {
+	color: var(--nc-pop-ink);
+}
+.nc-pop-text b {
+	font-weight: 600;
+	color: var(--nc-pop-ink);
+}
+.nc-pop-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 8px;
+	margin-top: 3px;
+	font-size: 11.5px;
+	color: var(--nc-pop-ink-3);
+}
+.nc-pop-ok {
+	color: var(--nc-pop-green);
+	font-weight: 600;
+}
+.nc-pop-dot {
+	width: 8px;
+	height: 8px;
+	margin-top: 6px;
+	border-radius: 50%;
+	justify-self: center;
+}
+.nc-pop-unread .nc-pop-dot {
+	background: var(--nc-pop-green);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--nc-pop-green) 18%, transparent);
+	cursor: pointer;
+}
+.nc-pop-unread.nc-pop-item:has(.nc-pop-type-pending) .nc-pop-dot {
+	background: var(--nc-pop-amber);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--nc-pop-amber) 18%, transparent);
+}
+
+.nc-pop-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 28px 16px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--nc-pop-ink-3);
+}
+.nc-pop-empty .icon {
+	color: var(--nc-pop-green);
+}
+.nc-pop-loading {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px;
+}
+.nc-pop-loading span {
+	height: 38px;
+	border-radius: 10px;
+	background: linear-gradient(90deg, var(--nc-pop-hover), transparent, var(--nc-pop-hover));
+	background-size: 200% 100%;
+	animation: nc-shimmer 1.2s linear infinite;
+}
+
+.nc-pop-foot {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 42px;
+	border: 0;
+	border-top: 1px solid var(--nc-pop-line);
+	border-radius: 0 0 14px 14px;
+	background: transparent;
+	color: var(--nc-pop-green);
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+.nc-pop-foot:hover {
+	background: var(--nc-pop-hover);
+}
+.nc-pop-foot:hover .icon {
+	transform: translateX(2px);
+}
+.nc-pop-foot .icon {
+	transition: transform 0.15s;
+}
+
+@keyframes nc-shimmer {
+	from { background-position: 200% 0; }
+	to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.nc-pop,
+	.nc-pop-loading span {
+		transition: none !important;
+		animation: none !important;
+	}
+}

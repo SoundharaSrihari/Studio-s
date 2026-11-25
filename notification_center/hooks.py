@@ -307,3 +307,32 @@ require_type_annotated_api_methods = True
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# ------------------------------------------------------------------------------------------
+# Notification Center
+# ------------------------------------------------------------------------------------------
+
+after_install = "notification_center.install.ensure_setup"
+after_migrate = "notification_center.install.ensure_setup"
+
+# The bell on every desk page.
+app_include_js = "nc_bell.bundle.js"
+app_include_css = "nc_bell.bundle.css"
+
+doc_events = {
+	"*": {
+		"on_submit": "notification_center.engine.on_submit",
+		"on_change": "notification_center.engine.on_change",
+		"on_cancel": "notification_center.engine.on_cancel",
+		"on_trash": "notification_center.engine.on_trash",
+	}
+}
+
+scheduler_events = {
+	"cron": {
+		"*/5 * * * *": ["notification_center.engine.run_all"],
+	}
+}
+
+# Rules decide themselves whether an alert is also emailed.
+notification_skip_email_types = ["Pending"]

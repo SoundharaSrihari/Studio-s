@@ -1,0 +1,44 @@
+{
+ "actions": [],
+ "creation": "2026-11-25 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "link",
+  "followup_status"
+ ],
+ "fields": [
+  {
+   "columns": 7,
+   "fieldname": "link",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Follow-up Document",
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "default": "Submitted",
+   "fieldname": "followup_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Counts once it is",
+   "options": "Submitted\nDraft or Submitted",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-25 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Notification Center",
+ "name": "Pending Rule Follow Up",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
