@@ -29,8 +29,8 @@ frappe.ui.form.on("Pending Rule", {
 			);
 		}
 		frm.add_custom_button(
-			__("Notification Center"),
-			() => frappe.set_route("notification-center"),
+			__("Notification Studio"),
+			() => frappe.set_route("notification-studio"),
 			__("Actions")
 		);
 	},

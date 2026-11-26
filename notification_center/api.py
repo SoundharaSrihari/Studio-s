@@ -1,4 +1,4 @@
-"""Endpoints for the bell and the Notification Center page.
+"""Endpoints for the bell and the Notification Studio page.
 
 Everything is scoped to the session user: their own Notification Log rows, and the open Pending
 Alerts they were notified about (System Managers can also see every open alert).
@@ -38,9 +38,32 @@ def _user() -> str:
 	return frappe.session.user
 
 
+def _open_alerts_in_inbox(user: str) -> list[str]:
+	"""Pending Alerts still Open among those this user's Pending notifications point at.
+
+	A Pending notification belongs on the Pending tab only while its alert is Open; once the
+	alert resolves (or is deleted with its document) it moves to the Resolved tab."""
+	sources = frappe.get_all(
+		"Notification Log",
+		filters={"for_user": user, "type": NOTIFICATION_TYPE, "source_doctype": "Pending Alert"},
+		pluck="source_name",
+		distinct=True,
+	)
+	if not sources:
+		return []
+	return frappe.get_all(
+		"Pending Alert", filters={"name": ("in", list(set(sources))), "status": "Open"}, pluck="name"
+	)
+
+
 def _tab_filters(tab: str, from_date: str | None = None, to_date: str | None = None) -> dict:
 	filters = {"for_user": _user()}
-	if tab in CORE_TABS:
+	if tab in ("pending", "resolved"):
+		filters["type"] = NOTIFICATION_TYPE
+		# "" keeps the list non-empty: `in []` / `not in []` are not valid filters
+		open_alerts = _open_alerts_in_inbox(_user()) or [""]
+		filters["source_name"] = ("in" if tab == "pending" else "not in", open_alerts)
+	elif tab in CORE_TABS:
 		filters["type"] = CORE_TABS[tab]
 	elif tab == "other":
 		filters["type"] = ("not in", list(CORE_TABS.values()))
@@ -120,9 +143,11 @@ def get_tab_counts() -> dict:
 		)
 	}
 	core = set(CORE_TABS.values())
+	pending_unread = frappe.db.count("Notification Log", {**_tab_filters("pending"), "read": 0})
 	return {
 		"all": sum(unread.values()),
-		"pending": unread.get(NOTIFICATION_TYPE, 0),
+		"pending": pending_unread,
+		"resolved": unread.get(NOTIFICATION_TYPE, 0) - pending_unread,
 		"assigned": unread.get("Assignment", 0),
 		"mentions": unread.get("Mention", 0),
 		"other": sum(v for k, v in unread.items() if k not in core),

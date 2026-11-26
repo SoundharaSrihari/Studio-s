@@ -1,25 +1,25 @@
-// Notification Center: one inbox for everything the desk tells you (assignments, mentions,
+// Notification Studio: one inbox for everything the desk tells you (assignments, mentions,
 // shares, alerts) plus the pending-document alerts from Pending Rules, which can be claimed
 // ("I'm on it") or snoozed by anyone they were sent to.
 
 const NC_API = "notification_center.api";
 
-frappe.pages["notification-center"].on_page_load = function (wrapper) {
+frappe.pages["notification-studio"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,
-		title: __("Notification Center"),
+		title: __("Notification Studio"),
 		single_column: true,
 	});
-	wrapper.nc = new NotificationCenter(page);
+	wrapper.nc = new NotificationStudio(page);
 	// the bell popup asks for a tab (e.g. "pending") through route options
-	frappe.pages["notification-center"].nc_apply_route_options = () => wrapper.nc?.apply_route_options();
+	frappe.pages["notification-studio"].nc_apply_route_options = () => wrapper.nc?.apply_route_options();
 };
 
-frappe.pages["notification-center"].on_page_show = function (wrapper) {
+frappe.pages["notification-studio"].on_page_show = function (wrapper) {
 	if (!wrapper.nc?.apply_route_options()) wrapper.nc?.refresh();
 };
 
-class NotificationCenter {
+class NotificationStudio {
 	constructor(page) {
 		this.page = page;
 		this.tab = "all";
@@ -44,6 +44,7 @@ class NotificationCenter {
 		const tabs = [
 			["all", __("All"), "inbox"],
 			["pending", __("Pending"), "alarm-clock"],
+			["resolved", __("Resolved"), "circle-check"],
 			["assigned", __("Assigned"), "user-plus"],
 			["mentions", __("Mentions"), "at-sign"],
 			["other", __("Other"), "bell"],
@@ -52,7 +53,7 @@ class NotificationCenter {
 			<div class="nc-root">
 				<header class="nc-hero">
 					<div class="nc-hero-text">
-						<span class="nc-eyebrow">${__("Notification Center")}</span>
+						<span class="nc-eyebrow">${__("Notification Studio")}</span>
 						<h2 class="nc-hero-title">${__("Inbox")}</h2>
 						<div class="nc-hero-sub"></div>
 					</div>
@@ -73,38 +74,38 @@ class NotificationCenter {
 					</div>
 				</header>
 
+				<div class="nc-toolbar">
+					<nav class="nc-tabs" role="tablist">
+						${tabs
+							.map(
+								([key, label, icon]) => `
+							<button type="button" role="tab" class="nc-tab" data-tab="${key}">
+								${frappe.utils.icon(icon, "sm")}<span>${label}</span>
+								<span class="nc-tab-count" data-count="${key}"></span>
+							</button>`
+							)
+							.join("")}
+					</nav>
+					<div class="nc-toolbar-right">
+						<div class="nc-date">
+							<button type="button" class="nc-date-btn" aria-haspopup="menu">
+								${frappe.utils.icon("calendar", "sm")}
+								<span class="nc-date-label">${__("Any time")}</span>
+								${frappe.utils.icon("chevron-down", "xs")}
+							</button>
+							<button type="button" class="nc-date-clear" title="${__("Clear date filter")}">
+								${frappe.utils.icon("x", "xs")}
+							</button>
+						</div>
+						<label class="nc-switch">
+							<input type="checkbox" class="nc-unread-only">
+							<span class="nc-switch-track"></span>
+							<span>${__("Unread only")}</span>
+						</label>
+					</div>
+				</div>
 				<div class="nc-grid">
 					<section class="nc-main">
-						<div class="nc-toolbar">
-							<nav class="nc-tabs" role="tablist">
-								${tabs
-									.map(
-										([key, label, icon]) => `
-									<button type="button" role="tab" class="nc-tab" data-tab="${key}">
-										${frappe.utils.icon(icon, "sm")}<span>${label}</span>
-										<span class="nc-tab-count" data-count="${key}"></span>
-									</button>`
-									)
-									.join("")}
-							</nav>
-							<div class="nc-toolbar-right">
-								<div class="nc-date">
-									<button type="button" class="nc-date-btn" aria-haspopup="menu">
-										${frappe.utils.icon("calendar", "sm")}
-										<span class="nc-date-label">${__("Any time")}</span>
-										${frappe.utils.icon("chevron-down", "xs")}
-									</button>
-									<button type="button" class="nc-date-clear" title="${__("Clear date filter")}">
-										${frappe.utils.icon("x", "xs")}
-									</button>
-								</div>
-								<label class="nc-switch">
-									<input type="checkbox" class="nc-unread-only">
-									<span class="nc-switch-track"></span>
-									<span>${__("Unread only")}</span>
-								</label>
-							</div>
-						</div>
 						<div class="nc-card nc-feed-card">
 							<div class="nc-feed"></div>
 							<button type="button" class="nc-more">${__("Load more")}</button>
@@ -276,6 +277,7 @@ class NotificationCenter {
 			const msg = {
 				all: __("You're all caught up."),
 				pending: __("No pending-document alerts."),
+				resolved: __("No resolved alerts yet."),
 				assigned: __("Nothing has been assigned to you."),
 				mentions: __("No one has mentioned you."),
 				other: __("Nothing else to show."),
@@ -331,7 +333,13 @@ class NotificationCenter {
 			"Energy Point": "points",
 			Alert: "alert",
 		}[item.type] || "other";
+		const alert = item.alert;
+		// A Pending notification whose alert is no longer open (resolved, or deleted with its
+		// document) is labelled by what it is now, not by its notification type.
+		const resolved = kind === "pending" && item.source_name && !(alert && alert.status === "Open");
+		const badge = resolved ? "resolved" : kind;
 		const icon = {
+			resolved: "circle-check",
 			pending: "alarm-clock",
 			assigned: "user-plus",
 			mention: "at-sign",
@@ -339,33 +347,29 @@ class NotificationCenter {
 			points: "star",
 			alert: "bell",
 			other: "bell",
-		}[kind];
+		}[badge];
 		const avatar = item.from_user
 			? frappe.avatar(item.from_user, "avatar-medium")
-			: `<span class="nc-type-icon nc-type-${kind}">${frappe.utils.icon(icon, "sm")}</span>`;
+			: `<span class="nc-type-icon nc-type-${badge}">${frappe.utils.icon(icon, "sm")}</span>`;
 		const doc =
 			item.document_type && item.document_name
 				? `<a class="nc-doc" href="${this.item_link(item)}" data-act="open">
 					${esc(__(item.document_type))} · ${esc(item.document_name)}</a>`
 				: "";
-		const alert = item.alert;
 		let alert_html = "";
 		if (alert && alert.status === "Open") {
 			alert_html = `<div class="nc-item-alert">${this.alert_chips(alert)}${this.alert_buttons(alert)}</div>`;
-		} else if (kind === "pending" && item.source_name) {
-			alert_html = `<div class="nc-item-alert"><span class="nc-chip nc-chip-ok">${frappe.utils.icon(
-				"check",
-				"xs"
-			)} ${__("Resolved")}</span></div>`;
 		}
 		return `
-			<article class="nc-item ${item.read ? "" : "nc-unread"} nc-kind-${kind}" data-name="${esc(item.name)}">
+			<article class="nc-item ${item.read ? "" : "nc-unread"} nc-kind-${badge}" data-name="${esc(item.name)}">
 				<div class="nc-item-avatar">${avatar}</div>
 				<div class="nc-item-body">
 					<div class="nc-item-title">${this.safe_html(item.subject || item.title || "")}</div>
 					${item.email_content ? `<div class="nc-item-desc">${this.safe_html(item.email_content)}</div>` : ""}
 					<div class="nc-item-meta">
-						<span class="nc-type nc-type-${kind}">${esc(__(item.type || "Notification"))}</span>
+						<span class="nc-type nc-type-${badge}">${
+							resolved ? __("Resolved") : esc(__(item.type || "Notification"))
+						}</span>
 						${doc}
 						<span class="nc-time" title="${esc(frappe.datetime.str_to_user(item.creation))}">${frappe.datetime.prettyDate(item.creation)}</span>
 					</div>

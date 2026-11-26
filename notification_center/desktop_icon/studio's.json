@@ -1,0 +1,21 @@
+{
+ "app": "notification_center",
+ "bg_color": "gray",
+ "creation": "2026-11-26 12:37:16.530781",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon": "workflow",
+ "icon_type": "Link",
+ "idx": 0,
+ "label": "Studio's",
+ "link_to": "Studio's",
+ "link_type": "Workspace Sidebar",
+ "modified": "2026-11-26 12:37:16.530781",
+ "modified_by": "Administrator",
+ "name": "Studio's",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}

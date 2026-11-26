@@ -1,0 +1,52 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"studiohdr0\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eStudio's\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"studiosc01\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Workflow Studio\", \"col\": 3}}, {\"id\": \"studiosc02\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Notification Studio\", \"col\": 3}}, {\"id\": \"studiosc03\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Attachment Studio\", \"col\": 3}}]",
+ "creation": "2026-11-26 12:37:16.469962",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "workflow",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Studio's",
+ "link_type": "DocType",
+ "links": [],
+ "modified": "2026-11-26 20:49:36.179578",
+ "modified_by": "Administrator",
+ "module": "Notification Center",
+ "name": "Studio's",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 0.0,
+ "shortcuts": [
+  {
+   "doc_view": "",
+   "icon": "workflow",
+   "label": "Workflow Studio",
+   "link_to": "workflow-studio",
+   "type": "Page"
+  },
+  {
+   "doc_view": "",
+   "icon": "bell",
+   "label": "Notification Studio",
+   "link_to": "notification-studio",
+   "type": "Page"
+  },
+  {
+   "doc_view": "List",
+   "icon": "Files",
+   "label": "Attachment Studio",
+   "link_to": "Attachment Studio",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Studio's",
+ "type": "Workspace"
+}

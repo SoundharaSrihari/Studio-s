@@ -1,20 +1,21 @@
 {
  "content": null,
- "creation": "2026-11-25 12:00:00.000000",
+ "creation": "2026-11-25 12:00:00",
  "docstatus": 0,
  "doctype": "Page",
  "icon": "bell",
  "idx": 0,
- "modified": "2026-11-25 12:00:00.000000",
+ "modified": "2026-11-26 12:36:51.494778",
  "modified_by": "Administrator",
  "module": "Notification Center",
- "name": "notification-center",
+ "name": "notification-studio",
  "owner": "Administrator",
- "page_name": "notification-center",
+ "page_name": "notification-studio",
  "roles": [],
  "script": null,
+ "shared_page": 0,
  "standard": "Yes",
  "style": null,
  "system_page": 0,
- "title": "Notification Center"
+ "title": "Notification Studio"
 }

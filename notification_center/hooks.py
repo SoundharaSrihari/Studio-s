@@ -14,16 +14,16 @@ use_json_request_body = True
 
 # required_apps = []
 
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "notification_center",
-# 		"logo": "/assets/notification_center/logo.png",
-# 		"title": "Notification Center",
-# 		"route": "/notification_center",
-# 		"has_permission": "notification_center.api.permission.has_app_permission",
-# 	}
-# ]
+# The desktop (apps screen) tile: opens the "Studio's" workspace, whose sidebar links the
+# Workflow Studio and Notification Studio pages.
+add_to_apps_screen = [
+	{
+		"name": "notification_center",
+		"logo": "/assets/notification_center/images/studios-logo.svg",
+		"title": "Studio's",
+		"route": "/desk/studio's",
+	}
+]
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to
@@ -317,7 +317,7 @@ after_migrate = "notification_center.install.ensure_setup"
 
 # The bell on every desk page.
 app_include_js = "nc_bell.bundle.js"
-app_include_css = "nc_bell.bundle.css"
+app_include_css = ["nc_bell.bundle.css", "attachment_studio.bundle.css"]
 
 doc_events = {
 	"*": {

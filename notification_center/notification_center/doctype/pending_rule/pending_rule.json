@@ -312,7 +312,7 @@
    "label": "Delivery"
   },
   {
-   "description": "Every alert appears in the Notification Center. Tick to email it too (users who turned off email notifications are skipped).",
+   "description": "Every alert appears in the Notification Studio. Tick to email it too (users who turned off email notifications are skipped).",
    "fieldname": "send_email",
    "fieldtype": "Check",
    "label": "Also send email"

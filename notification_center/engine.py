@@ -8,7 +8,7 @@ escalation step adds more roles after a number of unanswered reminders. As soon 
 stops matching (delivered, billed, closed…), its alert resolves.
 
 Alerts are delivered as ``Notification Log`` rows of type **Pending**, so they appear in core's
-notification panel and in the Notification Center page, and optionally by email.
+notification panel and in the Notification Studio page, and optionally by email.
 
 One **Pending Alert** row per (rule, document) records what was sent, so a run never notifies
 twice for the same step. ``run_all`` is scheduled every five minutes.
@@ -377,11 +377,73 @@ def next_step(rule, alert, now: datetime) -> frappe._dict:
 
 
 def send(rule, alert, row, recipients: set[str], now: datetime, step) -> None:
+	"""Deliver one step (first alert, reminder or escalation): in-app always, email when the rule
+	asks for it. Every step emails, not only the first one."""
 	from frappe.desk.doctype.notification_log.notification_log import make_notification_logs
+
+	subject, message = compose(rule, alert, row, now, step)
+
+	make_notification_logs(
+		{
+			"type": NOTIFICATION_TYPE,
+			"subject": subject,
+			"email_content": message,
+			"document_type": rule.document_type,
+			"document_name": row.name,
+			"source_doctype": "Pending Alert",
+			"source_name": alert.name,
+		},
+		list(recipients),
+	)
+
+	if rule.send_email:
+		send_email(rule, recipients, subject, message, row.name)
+
+	notified = set(filter(None, cstr(alert.recipients).splitlines())) | recipients
+	values = {
+		"reminders_sent": step.reminder,
+		"last_sent_on": now,
+		"next_due_on": now + duration(rule.repeat_value, rule.repeat_unit) if rule.repeat else None,
+		"recipients": "\n".join(sorted(notified)),
+	}
+	if step.escalate:
+		values["escalated"] = 1
+	frappe.db.set_value("Pending Alert", alert.name, values)
+
+
+def send_email(rule, recipients: set[str], subject: str, message: str, docname: str) -> bool:
+	"""Email `recipients` (user names) about one step. Returns whether anything was queued."""
 	from frappe.desk.doctype.notification_settings.notification_settings import (
 		is_email_notifications_enabled,
 	)
 
+	emails = [
+		u.email
+		for u in frappe.get_all("User", filters={"name": ("in", list(recipients))}, fields=["name", "email"])
+		if u.email and is_email_notifications_enabled(u.name)
+	]
+	if not emails:
+		return False
+	try:
+		queued = frappe.sendmail(
+			recipients=emails,
+			subject=strip_html(subject),
+			message=_email_body(subject, message, rule.document_type, docname),
+			reference_doctype=rule.document_type,
+			reference_name=docname,
+		)
+	except frappe.OutgoingEmailError:
+		# no outgoing account: the in-app alert still goes out; say why email did not
+		frappe.log_error(
+			title=_("Pending Rule {0}: email not sent").format(rule.name),
+			message=_("Set up a default outgoing Email Account to email pending alerts."),
+		)
+		return False
+	return bool(queued)
+
+
+def compose(rule, alert, row, now: datetime, step) -> tuple[str, str]:
+	"""Subject and message for one step of an alert."""
 	doc = frappe.get_doc(rule.document_type, row.name)
 	started = get_datetime(alert.clock_started_on)
 	age = humanize(now - started)
@@ -410,52 +472,7 @@ def send(rule, alert, row, recipients: set[str], now: datetime, step) -> None:
 	elif step.reminder > 1:
 		subject = _("{0} (reminder {1})").format(subject, step.reminder)
 	message = frappe.render_template(rule.message, context) if rule.message else ""
-
-	make_notification_logs(
-		{
-			"type": NOTIFICATION_TYPE,
-			"subject": subject,
-			"email_content": message,
-			"document_type": rule.document_type,
-			"document_name": row.name,
-			"source_doctype": "Pending Alert",
-			"source_name": alert.name,
-		},
-		list(recipients),
-	)
-
-	if rule.send_email:
-		emails = [
-			u.email
-			for u in frappe.get_all("User", filters={"name": ("in", list(recipients))}, fields=["name", "email"])
-			if u.email and is_email_notifications_enabled(u.name)
-		]
-		if emails:
-			try:
-				frappe.sendmail(
-					recipients=emails,
-					subject=strip_html(subject),
-					message=_email_body(subject, message, rule.document_type, row.name),
-					reference_doctype=rule.document_type,
-					reference_name=row.name,
-				)
-			except frappe.OutgoingEmailError:
-				# no outgoing account: the in-app alert still goes out; say why email did not
-				frappe.log_error(
-					title=_("Pending Rule {0}: email not sent").format(rule.name),
-					message=_("Set up a default outgoing Email Account to email pending alerts."),
-				)
-
-	notified = set(filter(None, cstr(alert.recipients).splitlines())) | recipients
-	values = {
-		"reminders_sent": step.reminder,
-		"last_sent_on": now,
-		"next_due_on": now + duration(rule.repeat_value, rule.repeat_unit) if rule.repeat else None,
-		"recipients": "\n".join(sorted(notified)),
-	}
-	if step.escalate:
-		values["escalated"] = 1
-	frappe.db.set_value("Pending Alert", alert.name, values)
+	return subject, message
 
 
 def _email_body(subject: str, message: str, doctype: str, name: str) -> str:

@@ -221,6 +221,21 @@ class TestPendingRules(IntegrationTestCase):
 		self.assertFalse(logs_for(USER, todo))
 		self.assertFalse(frappe.db.exists("Pending Alert", {"reference_name": todo.name}))
 
+	def test_every_reminder_is_emailed(self):
+		rule = make_rule(send_email=1, repeat=1, repeat_value=4, repeat_unit="Hours", max_reminders=3)
+		make_todo()
+		t0 = now_datetime() + timedelta(hours=1, minutes=1)
+		with patch("frappe.sendmail", return_value=[object()]) as sendmail:
+			for hours in (0, 4, 8, 12):  # alert, reminder 2, reminder 3, then exhausted
+				engine.process_rule(rule, now=t0 + timedelta(hours=hours))
+		subjects = [c.kwargs["subject"] for c in sendmail.call_args_list]
+		self.assertEqual(len(subjects), 3, subjects)
+		self.assertNotIn("reminder", subjects[0])
+		self.assertIn("(reminder 2)", subjects[1])
+		self.assertIn("(reminder 3)", subjects[2])
+		for call in sendmail.call_args_list:
+			self.assertEqual(call.kwargs["recipients"], [USER])
+
 	def test_email_is_queued_when_enabled(self):
 		rule = make_rule(send_email=1)
 		todo = make_todo()
@@ -253,6 +268,36 @@ class TestPendingRules(IntegrationTestCase):
 		frappe.set_user(OUTSIDER)
 		with self.assertRaises(frappe.PermissionError):
 			api.claim(item.alert.name)
+
+	def test_resolved_alerts_leave_the_pending_tab(self):
+		rule = make_rule()
+		todo = make_todo()
+		engine.process_rule(rule, now=now_datetime() + timedelta(hours=2))
+
+		def docs(tab):
+			return [i.document_name for i in api.get_feed(tab=tab)["items"] if i.document_name == todo.name]
+
+		frappe.set_user(USER)
+		self.assertEqual(docs("pending"), [todo.name])
+		self.assertEqual(docs("resolved"), [])
+		before = api.get_tab_counts()
+
+		frappe.set_user("Administrator")
+		todo.reload()
+		todo.status = "Closed"
+		todo.save()
+
+		frappe.set_user(USER)
+		self.assertEqual(docs("pending"), [], "a resolved alert is not pending any more")
+		self.assertEqual(docs("resolved"), [todo.name])
+		self.assertEqual(docs("all"), [todo.name], "All still shows it")
+		after = api.get_tab_counts()
+		self.assertEqual(after["pending"], before["pending"] - 1)
+		self.assertEqual(after["resolved"], before["resolved"] + 1)
+
+		api.mark_read(tab="resolved")
+		self.assertEqual(api.get_tab_counts()["resolved"], 0)
+		self.assertEqual(api.get_tab_counts()["pending"], after["pending"], "marking Resolved read leaves Pending alone")
 
 	# ------------------------------------------------------------------ validation
 

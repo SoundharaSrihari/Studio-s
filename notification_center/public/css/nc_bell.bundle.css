@@ -1,4 +1,4 @@
-/* Notification Center bell: a black tile with a green bell, sized like the header's other icon
+/* Notification Studio bell: a black tile with a green bell, sized like the header's other icon
    buttons (28 × 28). On hover the colours swap (green tile, black bell) with a lift and glow; it
    swings when something new arrives and nudges now and then while anything is unread. */
 
@@ -69,7 +69,7 @@
 	outline: 2px solid var(--nc-green);
 	outline-offset: 3px;
 }
-/* on the Notification Center page itself, or while its popup is open */
+/* on the Notification Studio page itself, or while its popup is open */
 .nc-bell.nc-open,
 .nc-bell.nc-active {
 	background-position: 100% 50%;

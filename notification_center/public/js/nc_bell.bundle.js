@@ -1,10 +1,10 @@
-// Notification Center bell: a compact icon in the header of every desk page, left of the
+// Notification Studio bell: a compact icon in the header of every desk page, left of the
 // page's own buttons. Shows unread notifications and open pending alerts. Clicking it opens a
 // small popup with the latest notifications; the bell inside the popup (or its footer link)
-// opens the full Notification Center page. Counts refresh on Frappe's realtime events.
+// opens the full Notification Studio page. Counts refresh on Frappe's realtime events.
 (function () {
 	const API = "notification_center.api";
-	const ROUTE = "notification-center";
+	const ROUTE = "notification-studio";
 	const state = { unread: 0, pending: 0, loaded: false, timer: null, scheduled: false };
 
 	function bell_html() {
@@ -110,8 +110,8 @@
 		pop.$el = $(`
 			<div class="nc-pop" role="dialog" aria-label="${__("Notifications")}">
 				<div class="nc-pop-head">
-					<button type="button" class="nc-bell nc-pop-bell" title="${__("Open Notification Center")}"
-						aria-label="${__("Open Notification Center")}">
+					<button type="button" class="nc-bell nc-pop-bell" title="${__("Open Notification Studio")}"
+						aria-label="${__("Open Notification Studio")}">
 						<svg class="icon icon-sm nc-bell-icon" aria-hidden="true"><use href="#icon-bell"></use></svg>
 						<span class="nc-badge"></span>
 						<span class="nc-pending-dot"></span>
@@ -129,7 +129,7 @@
 					<div class="nc-pop-loading"><span></span><span></span><span></span></div>
 				</div>
 				<button type="button" class="nc-pop-foot">
-					<span>${__("Open Notification Center")}</span>${icon("arrow-right", "xs")}
+					<span>${__("Open Notification Studio")}</span>${icon("arrow-right", "xs")}
 				</button>
 			</div>`).appendTo(document.body);
 

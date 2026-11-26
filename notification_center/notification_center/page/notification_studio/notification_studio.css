@@ -1,7 +1,7 @@
-/* Notification Center — same visual language as Workflow Studio: warm paper canvas, ink text,
+/* Notification Studio — same visual language as Workflow Studio: warm paper canvas, ink text,
    dark green → black hero. Dark mode follows the desk's [data-theme="dark"]. */
 
-#page-notification-center {
+#page-notification-studio {
 	--nc-canvas: #f5f3ee;
 	--nc-surface: #ffffff;
 	--nc-raised: #ffffff;
@@ -31,8 +31,8 @@
 	background: var(--nc-canvas);
 	min-height: 100vh;
 }
-[data-theme="dark"] #page-notification-center,
-#page-notification-center .nc-hero {
+[data-theme="dark"] #page-notification-studio,
+#page-notification-studio .nc-hero {
 	--nc-canvas: #0d0e11;
 	--nc-surface: #16181d;
 	--nc-raised: #1d2027;
@@ -56,7 +56,7 @@
 	--nc-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -10px rgba(0, 0, 0, 0.6);
 	--nc-shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.5), 0 20px 44px -12px rgba(0, 0, 0, 0.7);
 }
-#page-notification-center .page-head {
+#page-notification-studio .page-head {
 	background: color-mix(in srgb, var(--nc-canvas) 88%, transparent);
 	backdrop-filter: saturate(1.4) blur(10px);
 	border-bottom: 1px solid var(--nc-line);
@@ -260,8 +260,18 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-	flex-wrap: wrap;
+	/* one row: the tabs shrink (and scroll sideways if they must), the controls never wrap */
+	flex-wrap: nowrap;
 	margin-bottom: 12px;
+}
+.nc-toolbar > .nc-tabs {
+	flex: 0 1 auto;
+	min-width: 0;
+}
+@media (max-width: 768px) {
+	.nc-toolbar {
+		flex-wrap: wrap;
+	}
 }
 .nc-tabs {
 	display: flex;
@@ -276,9 +286,10 @@
 .nc-tab {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
+	gap: 5px;
 	height: 32px;
-	padding: 0 12px;
+	padding: 0 10px;
+	flex: none;
 	border: 0;
 	border-radius: 9px;
 	background: transparent;
@@ -317,12 +328,17 @@
 .nc-tab[data-tab="pending"] .nc-tab-count {
 	background: var(--nc-amber);
 }
+.nc-tab[data-tab="resolved"] .nc-tab-count {
+	background: var(--nc-green-ink);
+}
 
 .nc-toolbar-right {
 	display: flex;
 	align-items: center;
-	gap: 14px;
-	flex-wrap: wrap;
+	gap: 10px;
+	flex: none;
+	flex-wrap: nowrap;
+	white-space: nowrap;
 }
 .nc-date {
 	display: inline-flex;
@@ -519,6 +535,7 @@
 	color: var(--nc-ink-2);
 }
 .nc-type-icon.nc-type-pending { background: var(--nc-amber-soft); color: var(--nc-amber); }
+.nc-type-icon.nc-type-resolved { background: var(--nc-green-soft); color: var(--nc-green-ink); }
 .nc-type-icon.nc-type-assigned { background: var(--nc-blue-soft); color: var(--nc-blue); }
 .nc-type-icon.nc-type-mention { background: var(--nc-violet-soft); color: var(--nc-violet); }
 .nc-type-icon.nc-type-alert { background: var(--nc-red-soft); color: var(--nc-red); }
@@ -568,6 +585,7 @@
 	color: var(--nc-ink-2);
 }
 .nc-type.nc-type-pending { background: var(--nc-amber-soft); color: var(--nc-amber); }
+.nc-type.nc-type-resolved { background: var(--nc-green-soft); color: var(--nc-green-ink); }
 .nc-type.nc-type-assigned { background: var(--nc-blue-soft); color: var(--nc-blue); }
 .nc-type.nc-type-mention { background: var(--nc-violet-soft); color: var(--nc-violet); }
 .nc-type.nc-type-alert { background: var(--nc-red-soft); color: var(--nc-red); }
@@ -929,4 +947,28 @@
 }
 @media (prefers-reduced-motion: reduce) {
 	.nc-root *, .nc-snooze-menu { animation: none !important; transition: none !important; }
+}
+
+/* Past the end of the page the browser shows <body>, which is the desk's white, so an overscroll
+   bounce (or a short page) opened a white strip under the studio. While this page is the current
+   route, <body> takes the studio's canvas and the bounce is turned off. */
+/* The desk scrolls .main-section, not the document; both it and the root can bounce, and the
+   root shows <html>, which the desk paints white. Stop both bounces and paint <html> too. */
+html:has(body[data-route="notification-studio"]) {
+	overscroll-behavior-y: none;
+	background: #f5f3ee;
+}
+html[data-theme="dark"]:has(body[data-route="notification-studio"]) {
+	background: #0d0e11;
+}
+html:has(body[data-route="notification-studio"]) .main-section {
+	overscroll-behavior-y: none;
+}
+body[data-route="notification-studio"] {
+	background: #f5f3ee;
+	overscroll-behavior-y: none;
+}
+[data-theme="dark"] body[data-route="notification-studio"],
+html[data-theme="dark"] body[data-route="notification-studio"] {
+	background: #0d0e11;
 }
