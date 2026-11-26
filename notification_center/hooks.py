@@ -317,7 +317,7 @@ after_migrate = "notification_center.install.ensure_setup"
 
 # The bell on every desk page.
 app_include_js = "nc_bell.bundle.js"
-app_include_css = ["nc_bell.bundle.css", "attachment_studio.bundle.css"]
+app_include_css = "nc_bell.bundle.css"
 
 doc_events = {
 	"*": {
