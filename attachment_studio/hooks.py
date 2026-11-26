@@ -39,6 +39,8 @@ use_json_request_body = True
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/attachment_studio/css/attachment_studio.css"
+# The studio look for the Attachment Studio form (see public/css/attachment_studio.bundle.css).
+app_include_css = "attachment_studio.bundle.css"
 # app_include_js = "/assets/attachment_studio/js/attachment_studio.js"
 
 # include js, css files in header of web template
