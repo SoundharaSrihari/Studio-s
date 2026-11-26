@@ -1007,6 +1007,17 @@
 	width: max(100%, 320px);
 	max-width: min(420px, 85vw);
 }
+/* A closed list is invisible but still positioned below its field; at its full height it
+   reaches past the end of the page and the document grows a blank strip under the studio.
+   Closed, it takes no space at all; open, it gets its height back and fades in as before. */
+.ws-combo:not(.open) .ws-combo-list {
+	max-height: 0;
+	padding-top: 0;
+	padding-bottom: 0;
+	border-width: 0;
+	overflow: hidden;
+	visibility: hidden;
+}
 .ws-combo.open .ws-combo-list {
 	opacity: 1;
 	transform: none;
@@ -1585,4 +1596,28 @@
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 	}
+}
+
+/* Past the end of the page the browser shows <body>, which is the desk's white, so an overscroll
+   bounce (or a short page) opened a white strip under the studio. While this page is the current
+   route, <body> takes the studio's canvas and the bounce is turned off. */
+/* The desk scrolls .main-section, not the document; both it and the root can bounce, and the
+   root shows <html>, which the desk paints white. Stop both bounces and paint <html> too. */
+html:has(body:is([data-route="workflow-studio"], [data-route^="workflow-studio/"])) {
+	overscroll-behavior-y: none;
+	background: #f5f3ee;
+}
+html[data-theme="dark"]:has(body:is([data-route="workflow-studio"], [data-route^="workflow-studio/"])) {
+	background: #0d0e11;
+}
+html:has(body:is([data-route="workflow-studio"], [data-route^="workflow-studio/"])) .main-section {
+	overscroll-behavior-y: none;
+}
+body:is([data-route="workflow-studio"], [data-route^="workflow-studio/"]) {
+	background: #f5f3ee;
+	overscroll-behavior-y: none;
+}
+[data-theme="dark"] body:is([data-route="workflow-studio"], [data-route^="workflow-studio/"]),
+html[data-theme="dark"] body:is([data-route="workflow-studio"], [data-route^="workflow-studio/"]) {
+	background: #0d0e11;
 }
