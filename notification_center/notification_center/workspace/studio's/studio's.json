@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"studiohdr0\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eStudio's\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"studiosc01\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Workflow Studio\", \"col\": 3}}, {\"id\": \"studiosc02\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Notification Studio\", \"col\": 3}}, {\"id\": \"studiosc03\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Attachment Studio\", \"col\": 3}}]",
+ "content": "[{\"id\": \"studiohdr0\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eStudio's\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"studiosc01\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Workflow Studio\", \"col\": 3}}, {\"id\": \"studiosc02\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Notification Studio\", \"col\": 3}}, {\"id\": \"studiosc03\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Attachment Studio\", \"col\": 3}}, {\"id\": \"JT9DSH20rc\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BI Studio\", \"col\": 3}}]",
  "creation": "2026-11-26 12:37:16.469962",
  "custom_blocks": [],
  "docstatus": 0,
@@ -13,7 +13,7 @@
  "label": "Studio's",
  "link_type": "DocType",
  "links": [],
- "modified": "2026-11-26 20:49:36.179578",
+ "modified": "2026-12-01 19:03:40.099579",
  "modified_by": "Administrator",
  "module": "Notification Center",
  "name": "Studio's",
@@ -29,6 +29,13 @@
    "icon": "workflow",
    "label": "Workflow Studio",
    "link_to": "workflow-studio",
+   "type": "Page"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "BI Studio",
+   "link_to": "bi-dashboard",
    "type": "Page"
   },
   {
