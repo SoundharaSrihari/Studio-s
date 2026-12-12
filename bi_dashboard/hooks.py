@@ -307,3 +307,19 @@ require_type_annotated_api_methods = True
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# ---------------------------------------------------------------- BI Dashboard
+# Any submit/cancel of a voucher that feeds the dashboard bumps the cache version,
+# so cached aggregates are never served after the underlying ledgers change.
+_bi_invalidate = "bi_dashboard.api.common.invalidate_cache"
+_bi_events = {"on_submit": _bi_invalidate, "on_cancel": _bi_invalidate, "on_update_after_submit": _bi_invalidate}
+doc_events = {
+	dt: dict(_bi_events)
+	for dt in (
+		"Sales Invoice", "Sales Order", "Delivery Note",
+		"Purchase Invoice", "Purchase Order", "Purchase Receipt",
+		"Stock Entry", "Stock Reconciliation", "Landed Cost Voucher",
+		"Journal Entry", "Payment Entry", "Period Closing Voucher",
+		"Invoice Discounting", "Asset", "Asset Depreciation Schedule",
+	)
+}

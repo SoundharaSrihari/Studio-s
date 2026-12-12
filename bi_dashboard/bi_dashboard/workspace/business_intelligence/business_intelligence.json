@@ -1,0 +1,101 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"bihdr\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eBusiness Intelligence\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"bisc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BI Dashboard\", \"col\": 3}}, {\"id\": \"bisc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Register\", \"col\": 3}}, {\"id\": \"bisc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Register\", \"col\": 3}}, {\"id\": \"bisc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Accounts Receivable\", \"col\": 3}}, {\"id\": \"bisc4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Accounts Payable\", \"col\": 3}}, {\"id\": \"bisc5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Balance\", \"col\": 3}}, {\"id\": \"bisc6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Profit and Loss\", \"col\": 3}}, {\"id\": \"bisc7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Balance Sheet\", \"col\": 3}}, {\"id\": \"bisc8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Saved Filter Sets\", \"col\": 3}}]",
+ "creation": "2026-12-01 18:25:50.621348",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "chart",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Business Intelligence",
+ "link_type": "DocType",
+ "links": [],
+ "modified": "2026-12-01 18:26:00.883289",
+ "modified_by": "Administrator",
+ "module": "BI Dashboard",
+ "name": "Business Intelligence",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 99.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "BI Dashboard",
+   "link_to": "bi-dashboard",
+   "type": "Page"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Sales Register",
+   "link_to": "Sales Register",
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Purchase Register",
+   "link_to": "Purchase Register",
+   "report_ref_doctype": "Purchase Invoice",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Accounts Receivable",
+   "link_to": "Accounts Receivable",
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Accounts Payable",
+   "link_to": "Accounts Payable",
+   "report_ref_doctype": "Purchase Invoice",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Stock Balance",
+   "link_to": "Stock Balance",
+   "report_ref_doctype": "Stock Ledger Entry",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Profit and Loss",
+   "link_to": "Profit and Loss Statement",
+   "report_ref_doctype": "GL Entry",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Balance Sheet",
+   "link_to": "Balance Sheet",
+   "report_ref_doctype": "GL Entry",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Saved Filter Sets",
+   "link_to": "BI Saved Filter",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Business Intelligence",
+ "type": "Workspace"
+}

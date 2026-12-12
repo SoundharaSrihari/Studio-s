@@ -1,0 +1,35 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-01 12:00:00.000000",
+ "description": "Saved filter set for the BI Dashboard page",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["title", "filters", "column_break_1", "is_default", "is_shared"],
+ "fields": [
+  {"fieldname": "title", "fieldtype": "Data", "in_list_view": 1, "label": "Title", "reqd": 1},
+  {"fieldname": "filters", "fieldtype": "JSON", "label": "Filters", "reqd": 1},
+  {"fieldname": "column_break_1", "fieldtype": "Column Break"},
+  {"default": "0", "fieldname": "is_default", "fieldtype": "Check", "in_list_view": 1, "label": "Default for me"},
+  {"default": "0", "description": "Visible (read-only) to every BI Dashboard user", "fieldname": "is_shared", "fieldtype": "Check", "in_list_view": 1, "label": "Shared"}
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-01 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "BI Dashboard",
+ "name": "BI Saved Filter",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "export": 1, "report": 1, "role": "System Manager"},
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "if_owner": 1, "role": "Accounts User"},
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "if_owner": 1, "role": "Sales User"},
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "if_owner": 1, "role": "Purchase User"},
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "if_owner": 1, "role": "Stock User"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 0
+}

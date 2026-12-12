@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BI Dashboard Guide</title>
+<meta name="description" content="What every KPI card, chart and table on the ERPNext BI Dashboard shows, how it is calculated and which standard report it matches.">
+<style>
+:root {
+	--bg: #f5f7fc; --surface: #ffffff; --text: #0f172a; --muted: #64748b; --line: rgba(15, 23, 42, 0.09); --soft: #f1f4fa;
+	--pos: #059669; --pos-bg: rgba(16, 185, 129, 0.12); --neg: #e11d48; --neg-bg: rgba(244, 63, 94, 0.12);
+	--brand: linear-gradient(120deg, #4f46e5, #7c3aed 40%, #db2777 75%, #f59e0b);
+	--shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.14);
+	--sales: #6366f1; --sales2: #06b6d4; --purchase: #8b5cf6; --purchase2: #ec4899;
+	--inventory: #10b981; --inventory2: #06b6d4; --accounting: #f59e0b; --accounting2: #f43f5e; --insights: #3b82f6; --insights2: #8b5cf6;
+	color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--bg: #0b1020; --surface: #141b30; --text: #e7ecf7; --muted: #94a3b8; --line: rgba(148, 163, 184, 0.18); --soft: #1a2340;
+		--pos: #34d399; --neg: #fb7185; --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+		color-scheme: dark;
+	}
+}
+:root[data-theme="dark"] {
+	--bg: #0b1020; --surface: #141b30; --text: #e7ecf7; --muted: #94a3b8; --line: rgba(148, 163, 184, 0.18); --soft: #1a2340;
+	--pos: #34d399; --neg: #fb7185; --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+	color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+	margin: 0; color: var(--text); font: 15px/1.6 Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	background-color: var(--bg);
+	background-image:
+		radial-gradient(900px 500px at 0% 0%, rgba(99, 102, 241, 0.09), transparent 60%),
+		radial-gradient(800px 480px at 100% 10%, rgba(236, 72, 153, 0.07), transparent 60%);
+	background-attachment: fixed;
+	font-variant-numeric: tabular-nums;
+}
+a { color: #6366f1; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft); padding: 1px 6px; border-radius: 6px; }
+
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; max-width: 1240px; margin: 0 auto; padding: 24px; }
+nav.toc {
+	position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto;
+	background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 16px;
+}
+.toc h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; }
+.toc a { display: block; color: var(--text); padding: 5px 10px; border-radius: 8px; font-size: 14px; }
+.toc a:hover { background: var(--soft); text-decoration: none; }
+.toc a.sub { padding-left: 22px; font-size: 13px; color: var(--muted); }
+.toc input {
+	width: 100%; margin-bottom: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+	background: var(--soft); color: var(--text); font: inherit; font-size: 13.5px;
+}
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 8px; vertical-align: 0; }
+
+header.hero {
+	position: relative; overflow: hidden; color: #fff; border-radius: 24px; padding: 34px 34px 30px; margin-bottom: 28px;
+	background: var(--brand); box-shadow: 0 24px 48px -24px rgba(99, 102, 241, 0.6);
+}
+header.hero::after {
+	content: ""; position: absolute; width: 420px; height: 420px; right: -140px; top: -220px; border-radius: 50%;
+	background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 65%);
+}
+.hero .eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; font-weight: 600; }
+.hero h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 8px 0 10px; letter-spacing: -0.02em; }
+.hero p { margin: 0; max-width: 760px; opacity: 0.95; }
+.hero .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.hero .chip { background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.3); padding: 4px 12px; border-radius: 999px; font-size: 13px; }
+
+section { margin-bottom: 40px; }
+section > h2 { font-size: 24px; letter-spacing: -0.015em; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; }
+section > h2 .badge {
+	width: 36px; height: 36px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+	color: #fff; font-size: 17px; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 10px 20px -10px var(--c1);
+}
+section > p.lead { color: var(--muted); margin: 0 0 18px; }
+h3 { font-size: 17px; margin: 26px 0 12px; }
+
+.panel {
+	background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+	padding: 20px 22px; position: relative; overflow: hidden;
+}
+.panel::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--c1, #6366f1), var(--c2, #ec4899)); }
+
+/* KPI definition cards */
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+.kpi {
+	background: var(--surface); border-radius: 18px; padding: 18px 20px 16px; box-shadow: var(--shadow);
+	border: 1.5px solid transparent;
+	background:
+		linear-gradient(var(--surface), var(--surface)) padding-box,
+		linear-gradient(135deg, color-mix(in srgb, var(--c1) 50%, transparent), color-mix(in srgb, var(--c2) 25%, transparent) 45%, var(--line) 70%) border-box;
+	transition: transform 0.15s, box-shadow 0.15s;
+}
+.kpi:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 40px -20px color-mix(in srgb, var(--c1) 60%, transparent); }
+.kpi h4 { margin: 0 0 2px; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+.kpi h4 .ic {
+	width: 30px; height: 30px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+	background: linear-gradient(135deg, var(--c1), var(--c2)); color: #fff; font-size: 14px; flex-shrink: 0;
+}
+.kpi .what { margin: 8px 0 12px; }
+.kpi dl { display: grid; grid-template-columns: 112px 1fr; gap: 6px 12px; margin: 0; font-size: 13.5px; }
+.kpi dt { color: var(--muted); font-weight: 600; }
+.kpi dd { margin: 0; }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; }
+.pill.up { color: var(--pos); background: var(--pos-bg); }
+.pill.down { color: var(--neg); background: var(--neg-bg); }
+.pill.est { color: #b45309; background: rgba(245, 158, 11, 0.16); }
+.pill.live { color: #0369a1; background: rgba(14, 165, 233, 0.14); }
+
+/* chart/table definitions */
+table.defs { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+table.defs th {
+	text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+	background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 10%, var(--surface)), color-mix(in srgb, var(--c2) 10%, var(--surface)));
+	padding: 10px 12px; border-bottom: 1px solid var(--line);
+}
+table.defs th:first-child { border-top-left-radius: 12px; }
+table.defs th:last-child { border-top-right-radius: 12px; }
+table.defs td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.defs tr:last-child td { border-bottom: none; }
+table.defs tbody tr:hover td { background: color-mix(in srgb, var(--c1) 6%, transparent); }
+table.defs td:first-child { font-weight: 650; white-space: nowrap; }
+table.defs .muted { color: var(--muted); font-size: 13px; }
+.table-wrap { overflow-x: auto; }
+
+/* annotated card */
+.anatomy { display: grid; grid-template-columns: minmax(260px, 330px) 1fr; gap: 28px; align-items: center; }
+.demo-card {
+	--c1: #6366f1; --c2: #06b6d4;
+	position: relative; border-radius: 18px; padding: 16px 18px 14px; box-shadow: var(--shadow);
+	border: 1.5px solid transparent;
+	background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(135deg, rgba(99, 102, 241, 0.5), rgba(6, 182, 212, 0.25) 45%, var(--line) 70%) border-box;
+}
+.demo-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; border-radius: 18px 18px 0 0; background: linear-gradient(135deg, var(--c1), var(--c2)); }
+.demo-card .top { display: flex; align-items: center; gap: 10px; }
+.demo-card .ic { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(135deg, var(--c1), var(--c2)); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.demo-card .label { color: var(--muted); font-size: 13px; font-weight: 600; flex: 1; }
+.demo-card .go { width: 24px; height: 24px; border-radius: 8px; background: rgba(99, 102, 241, 0.12); color: #6366f1; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.demo-card .value { font-size: 28px; font-weight: 750; letter-spacing: -0.03em; margin: 6px 0 4px; }
+.demo-card .bars span { display: block; border-radius: 99px; }
+.demo-card .bars .cur { height: 5px; width: 92%; background: linear-gradient(135deg, var(--c1), var(--c2)); }
+.demo-card .bars .prev { height: 3px; width: 100%; margin-top: 3px; background: rgba(100, 116, 139, 0.3); }
+.demo-card .foot { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin: 8px 0 10px; color: var(--muted); }
+.demo-card .sub { border-top: 1px solid var(--line); padding-top: 8px; display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+.demo-card .sub b { color: var(--text); }
+.num {
+	display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%;
+	background: #0f172a; color: #fff; font-size: 11px; font-weight: 700; margin-left: 6px; flex-shrink: 0;
+}
+:root[data-theme="dark"] .num { background: #e7ecf7; color: #0b1020; }
+ol.legend { margin: 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 10px; }
+ol.legend li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; }
+ol.legend li::before {
+	counter-increment: n; content: counter(n);
+	width: 22px; height: 22px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 11.5px; font-weight: 700;
+	display: inline-flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+:root[data-theme="dark"] ol.legend li::before { background: #e7ecf7; color: #0b1020; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.note {
+	border-radius: 14px; padding: 12px 16px; font-size: 14px; border: 1px solid var(--line);
+	background: linear-gradient(120deg, rgba(99, 102, 241, 0.08), rgba(236, 72, 153, 0.08));
+}
+.note b { color: var(--text); }
+.hidden { display: none !important; }
+.theme-toggle {
+	position: fixed; right: 18px; bottom: 18px; z-index: 5; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+	padding: 8px 14px; border-radius: 999px; box-shadow: var(--shadow); font: 600 13px Inter, sans-serif; cursor: pointer;
+}
+footer { color: var(--muted); font-size: 13px; padding: 10px 0 30px; }
+
+@media (max-width: 900px) {
+	.layout { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 18px; }
+	nav.toc { position: static; max-height: none; }
+	.anatomy { grid-template-columns: 1fr; }
+	.kpis { grid-template-columns: 1fr; }
+	.kpi dl { grid-template-columns: 96px 1fr; }
+	table.defs td:first-child { white-space: normal; width: 34%; }
+	header.hero { padding: 24px 20px; }
+}
+@media print {
+	nav.toc, .theme-toggle { display: none; }
+	.layout { grid-template-columns: 1fr; }
+	.kpi, .panel { break-inside: avoid; box-shadow: none; }
+	header.hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<button class="theme-toggle" type="button" id="themeToggle">◐ Theme</button>
+<div class="layout">
+	<nav class="toc" aria-label="Contents">
+		<input type="search" id="q" placeholder="Search cards & charts…" aria-label="Search the guide">
+		<h2>Contents</h2>
+		<a href="#overview">Overview</a>
+		<a href="#anatomy">Reading a KPI card</a>
+		<a href="#filters">Filters &amp; comparison</a>
+		<a href="#kpis"><span class="dot" style="background:linear-gradient(135deg,#6366f1,#f59e0b)"></span>KPI cards</a>
+		<a class="sub" href="#kpi-sales">Sales cards</a>
+		<a class="sub" href="#kpi-purchase">Purchase cards</a>
+		<a class="sub" href="#kpi-inventory">Inventory cards</a>
+		<a class="sub" href="#kpi-accounting">Accounting cards</a>
+		<a href="#tab-sales"><span class="dot" style="background:linear-gradient(135deg,#6366f1,#06b6d4)"></span>Sales tab</a>
+		<a href="#tab-purchase"><span class="dot" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)"></span>Purchase tab</a>
+		<a href="#tab-inventory"><span class="dot" style="background:linear-gradient(135deg,#10b981,#06b6d4)"></span>Inventory tab</a>
+		<a href="#tab-accounting"><span class="dot" style="background:linear-gradient(135deg,#f59e0b,#f43f5e)"></span>Accounting tab</a>
+		<a href="#tab-insights"><span class="dot" style="background:linear-gradient(135deg,#3b82f6,#8b5cf6)"></span>Insights tab</a>
+		<a href="#rules">Data rules &amp; reconciliation</a>
+	</nav>
+
+	<main>
+		<header class="hero" id="overview">
+			<div class="eyebrow">ERPNext · BI Dashboard · /app/bi-dashboard</div>
+			<h1>What every card, chart and table shows</h1>
+			<p>The dashboard reads only submitted ERPNext records: invoices, orders, stock ledger, payment ledger and general ledger. It applies your permissions and the filters you pick. This guide explains each element: what it measures, how it is calculated, which standard report it agrees with, and what happens when you click it.</p>
+			<div class="chips">
+				<span class="chip">23 KPI cards</span><span class="chip">5 tabs</span><span class="chip">31 charts (+2 with Branch)</span><span class="chip">36 report tables</span><span class="chip">Excel / CSV export</span>
+			</div>
+		</header>
+
+		<section id="anatomy" style="--c1:#6366f1;--c2:#06b6d4">
+			<h2><span class="badge">①</span>Reading a KPI card</h2>
+			<p class="lead">Every card has the same layout. Hover a card on the dashboard to see its full value and the exact calculation.</p>
+			<div class="panel anatomy">
+				<div class="demo-card" aria-hidden="true">
+					<div class="top"><span class="ic">₹</span><span class="label">Total Sales</span><span class="num">1</span><span class="go">↗</span><span class="num">7</span></div>
+					<div class="value">₹ 69.21 L <span class="num">2</span></div>
+					<div class="bars"><span class="cur"></span><span class="prev"></span></div><span class="num" style="margin:4px 0 0">3</span>
+					<div class="foot"><span class="pill down">▼ 10.6%</span><span class="num">4</span><span>vs ₹ 77.37 L</span><span class="num">5</span></div>
+					<div class="sub"><span>Invoices</span><b>114</b><span class="num">6</span></div>
+				</div>
+				<ol class="legend">
+					<li><span><b>Icon and name</b>: the icon chip takes the area's colour (Sales indigo, Purchase violet, Inventory emerald, Accounting amber).</span></li>
+					<li><span><b>Value</b> for the selected period, in company currency. Large amounts are shortened (K, L, Cr, or K, M, B by country). Hover for the exact amount. Values count up when they load.</span></li>
+					<li><span><b>Comparison bar</b>: the coloured bar is the current value and the grey bar is the comparison value, both scaled to whichever is larger. It only appears when both are positive amounts.</span></li>
+					<li><span><b>Change pill</b>: % change against the comparison period. <span class="pill up">green</span> means the change is good and <span class="pill down">red</span> means bad. That depends on the metric: higher sales is good, but higher overdue receivables or expenses is bad. <i>new</i> means the comparison period was 0 and there is a value now; <i>no change</i> means both are 0.</span></li>
+					<li><span><b>Comparison value</b>: the same measure for the comparison period (previous period, or the same period last year).</span></li>
+					<li><span><b>Detail line</b>: a supporting figure, such as returns, invoice count, margin or positions.</span></li>
+					<li><span><b>↗ Drill-through</b>: clicking the card opens the matching ERPNext report with company, dates and the relevant filters already set.</span></li>
+				</ol>
+			</div>
+		</section>
+
+		<section id="filters" style="--c1:#8b5cf6;--c2:#ec4899">
+			<h2><span class="badge">⚲</span>Filters &amp; comparison</h2>
+			<p class="lead">Filters apply to every card, chart and table at once. The server checks every value against your permissions before running anything.</p>
+			<div class="grid2">
+				<div class="panel">
+					<h3 style="margin-top:0">Period</h3>
+					<p><b>Company</b> (only companies you may see), <b>Financial Year</b> (fills the dates), and <b>From / To Date</b>. The default is your default company and its current financial year. The header shows the reporting period and the comparison period.</p>
+					<p style="margin-bottom:0"><b>Comparison</b> (header): <i>vs Previous Period</i> uses a period of equal length just before, or the same number of months for whole-month ranges. <i>vs Same Period Last Year</i> moves the dates back one year.</p>
+				</div>
+				<div class="panel">
+					<h3 style="margin-top:0">Dimensions (multi-select)</h3>
+					<p style="margin-bottom:0"><b>Customer, Supplier, Item, Item Group*, Warehouse*, Sales Person*, Cost Center*, Project, Branch</b>. * includes child records in the tree. Warehouse, Cost Center and Project lists are limited to the selected company. Branch appears only if Branch is an accounting dimension on your transactions. <b>Apply filters</b> reloads everything, and <b>Reset</b> goes back to the defaults. <b>Saved views</b> store a filter set: private, shared, or set as your default.</p>
+				</div>
+			</div>
+			<div class="note" style="margin-top:14px"><b>Trend charts</b> stop at yesterday, the last complete day, so future months of the current year don't show as zeros. Cards and tables use the full selected period. The <b>Data as of</b> time shows when figures were computed. Results are cached for up to 15 minutes and refresh automatically whenever a relevant document is submitted or cancelled. <b>Refresh</b> recomputes immediately.</div>
+		</section>
+
+		<section id="kpis">
+			<h2><span class="badge" style="--c1:#6366f1;--c2:#f59e0b">◆</span>KPI cards</h2>
+			<p class="lead">"Amount" means the line's net amount in company currency, before tax. Every figure uses submitted documents only; cancelled ones are excluded.</p>
+
+			<h3 id="kpi-sales"><span class="dot" style="background:linear-gradient(135deg,#6366f1,#06b6d4)"></span>Sales</h3>
+			<div class="kpis" style="--c1:#6366f1;--c2:#06b6d4">
+				<article class="kpi"><h4><span class="ic">₹</span>Total Sales</h4>
+					<p class="what">Gross sales billed in the period, before returns.</p>
+					<dl><dt>Calculation</dt><dd>Σ amount on non-return Sales Invoice items dated in the period.</dd>
+					<dt>Good when</dt><dd><span class="pill up">higher</span></dd>
+					<dt>Opens</dt><dd>Sales Register</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">₹</span>Net Sales</h4>
+					<p class="what">Sales after credit notes (returns).</p>
+					<dl><dt>Calculation</dt><dd>Total Sales + return invoice amounts (returns are negative).</dd>
+					<dt>Detail line</dt><dd>Returns in the period</dd>
+					<dt>Matches</dt><dd>Item-wise Sales Register "Amount" total</dd>
+					<dt>Opens</dt><dd>Item-wise Sales Register</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">↗</span>Sales Growth</h4>
+					<p class="what">How much net sales grew or shrank against the comparison period.</p>
+					<dl><dt>Calculation</dt><dd>(Net Sales − comparison Net Sales) ÷ |comparison Net Sales| × 100. Blank when the comparison period has no sales.</dd>
+					<dt>Detail line</dt><dd>Comparison-period net sales</dd>
+					<dt>Opens</dt><dd>Sales Analytics (monthly, by customer)</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">≡</span>Average Order Value</h4>
+					<p class="what">Average size of a sales invoice.</p>
+					<dl><dt>Calculation</dt><dd>Total Sales ÷ number of non-return invoices.</dd>
+					<dt>Detail line</dt><dd>Invoice count</dd>
+					<dt>Opens</dt><dd>Sales Register</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">≡</span>Sales Order Value</h4>
+					<p class="what">Value of orders taken in the period, whether delivered and billed or not.</p>
+					<dl><dt>Calculation</dt><dd>Σ amount on submitted Sales Order items by order date (closed and completed orders included).</dd>
+					<dt>Matches</dt><dd>Sales Order Analysis</dd>
+					<dt>Opens</dt><dd>Sales Order Analysis</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">◷</span>Outstanding Receivables</h4>
+					<p class="what">What customers owe on the To Date.</p>
+					<dl><dt>Calculation</dt><dd>Payment Ledger balance of customer receivable accounts up to To Date: unpaid invoices minus unallocated advances and credit notes.</dd>
+					<dt>Good when</dt><dd><span class="pill up">lower</span></dd>
+					<dt>Matches</dt><dd>Accounts Receivable total (report date = To Date)</dd>
+					<dt>Opens</dt><dd>Accounts Receivable</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">!</span>Overdue Receivables</h4>
+					<p class="what">The part of receivables that is past its due date.</p>
+					<dl><dt>Calculation</dt><dd>Positive outstanding on customer invoices whose due date is before To Date. Can exceed Outstanding Receivables when advances offset the total.</dd>
+					<dt>Good when</dt><dd><span class="pill up">lower</span></dd>
+					<dt>Opens</dt><dd>Accounts Receivable</dd></dl></article>
+			</div>
+
+			<h3 id="kpi-purchase"><span class="dot" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)"></span>Purchase</h3>
+			<div class="kpis" style="--c1:#8b5cf6;--c2:#ec4899">
+				<article class="kpi"><h4><span class="ic">⊡</span>Total Purchase</h4>
+					<p class="what">Net amount bought in the period.</p>
+					<dl><dt>Calculation</dt><dd>Σ amount on Purchase Invoice items in the period, net of debit notes.</dd>
+					<dt>Detail line</dt><dd>Purchase returns</dd>
+					<dt>Good when</dt><dd><span class="pill up">lower</span> (spend)</dd>
+					<dt>Matches</dt><dd>Purchase Register net total</dd>
+					<dt>Opens</dt><dd>Purchase Register</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">↗</span>Purchase Growth</h4>
+					<p class="what">Change in purchase spend against the comparison period.</p>
+					<dl><dt>Calculation</dt><dd>(Total Purchase − comparison) ÷ |comparison| × 100.</dd>
+					<dt>Detail line</dt><dd>Comparison-period purchases</dd>
+					<dt>Opens</dt><dd>Purchase Register</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">≡</span>Purchase Order Value</h4>
+					<p class="what">Value of purchase orders placed in the period.</p>
+					<dl><dt>Calculation</dt><dd>Σ amount on submitted Purchase Order items by order date.</dd>
+					<dt>Opens</dt><dd>Purchase Order Analysis</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">◷</span>Outstanding Payables</h4>
+					<p class="what">What you owe suppliers on the To Date.</p>
+					<dl><dt>Calculation</dt><dd>Payment Ledger balance of supplier payable accounts up to To Date.</dd>
+					<dt>Matches</dt><dd>Accounts Payable total</dd>
+					<dt>Opens</dt><dd>Accounts Payable</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">!</span>Overdue Payables</h4>
+					<p class="what">Supplier bills that are past due.</p>
+					<dl><dt>Calculation</dt><dd>Positive outstanding on supplier invoices with due date before To Date.</dd>
+					<dt>Good when</dt><dd><span class="pill up">lower</span></dd>
+					<dt>Opens</dt><dd>Accounts Payable</dd></dl></article>
+			</div>
+
+			<h3 id="kpi-inventory"><span class="dot" style="background:linear-gradient(135deg,#10b981,#06b6d4)"></span>Inventory</h3>
+			<div class="kpis" style="--c1:#10b981;--c2:#06b6d4">
+				<article class="kpi"><h4><span class="ic">▣</span>Total Stock Value</h4>
+					<p class="what">Value of stock on hand on the To Date.</p>
+					<dl><dt>Calculation</dt><dd>Σ stock value change of all Stock Ledger Entries up to To Date (cancelled excluded).</dd>
+					<dt>Matches</dt><dd>Stock Balance "Balance Value" total</dd>
+					<dt>Opens</dt><dd>Stock Balance (a background report: click <i>Generate New Report</i>)</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">▤</span>Stock Qty</h4>
+					<p class="what">Units on hand on the To Date.</p>
+					<dl><dt>Calculation</dt><dd>Σ quantity change, where stock reconciliations count as the jump to the counted quantity. In stock UOM; different UOMs are added as they are.</dd>
+					<dt>Matches</dt><dd>Stock Balance "Balance Qty" total</dd>
+					<dt>Opens</dt><dd>Stock Balance</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">⟳</span>Inventory Turnover <span class="pill est">estimate</span></h4>
+					<p class="what">How many times stock was used or sold over the period.</p>
+					<dl><dt>Calculation</dt><dd>Value issued or sold in the period (internal transfers excluded) ÷ average of opening and closing stock value. Not annualised.</dd>
+					<dt>Detail line</dt><dd>Issued value</dd>
+					<dt>Opens</dt><dd>Stock Balance</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">⧗</span>Slow-Moving Stock Value</h4>
+					<p class="what">Money tied up in stock that isn't moving.</p>
+					<dl><dt>Calculation</dt><dd>Value on hand for item–warehouse positions with no outward movement in the 90 days before To Date (or today, if To Date is in the future).</dd>
+					<dt>Detail line</dt><dd>Number of positions</dd>
+					<dt>Good when</dt><dd><span class="pill up">lower</span></dd>
+					<dt>Opens</dt><dd>Stock Ageing</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">!</span>Below Reorder Level <span class="pill live">live</span></h4>
+					<p class="what">How many item–warehouse positions need replenishing now.</p>
+					<dl><dt>Calculation</dt><dd>Count of bins whose projected qty is below the Item's warehouse reorder level. A current snapshot that ignores dates.</dd>
+					<dt>Opens</dt><dd>Stock Projected Qty</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">⧗</span>Stock Expiry Risk</h4>
+					<p class="what">Value of batches that are expired or expiring within 30 days.</p>
+					<dl><dt>Calculation</dt><dd>Batch quantity × average valuation rate for batches with stock whose expiry is on or before To Date (or today) + 30 days. Needs batch tracking switched on.</dd>
+					<dt>Detail line</dt><dd>Number of batches</dd>
+					<dt>Opens</dt><dd>Batch Item Expiry Status</dd></dl></article>
+			</div>
+
+			<h3 id="kpi-accounting"><span class="dot" style="background:linear-gradient(135deg,#f59e0b,#f43f5e)"></span>Accounting</h3>
+			<div class="kpis" style="--c1:#f59e0b;--c2:#f43f5e">
+				<article class="kpi"><h4><span class="ic">↗</span>Total Income</h4>
+					<p class="what">All income booked in the period.</p>
+					<dl><dt>Calculation</dt><dd>Credit − debit on Income accounts in the General Ledger for the period (cancelled entries and Period Closing Vouchers excluded; default or blank finance book).</dd>
+					<dt>Matches</dt><dd>Profit and Loss Statement, Total Income</dd>
+					<dt>Opens</dt><dd>Profit and Loss Statement</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">↘</span>Total Expenses</h4>
+					<p class="what">All expenses booked in the period, including cost of goods sold.</p>
+					<dl><dt>Calculation</dt><dd>Debit − credit on Expense accounts for the period.</dd>
+					<dt>Good when</dt><dd><span class="pill up">lower</span></dd>
+					<dt>Matches</dt><dd>Profit and Loss Statement, Total Expense</dd>
+					<dt>Opens</dt><dd>Profit and Loss Statement</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">%</span>Gross Profit</h4>
+					<p class="what">What's left after the direct cost of goods sold.</p>
+					<dl><dt>Calculation</dt><dd>Total Income − expenses booked to "Cost of Goods Sold" type accounts.</dd>
+					<dt>Detail line</dt><dd>Gross margin % (gross profit ÷ income)</dd>
+					<dt>Opens</dt><dd>Profit and Loss Statement</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">%</span>Net Profit</h4>
+					<p class="what">Bottom-line profit or loss.</p>
+					<dl><dt>Calculation</dt><dd>Total Income − Total Expenses.</dd>
+					<dt>Detail line</dt><dd>Net margin %</dd>
+					<dt>Matches</dt><dd>Profit and Loss Statement, Profit for the year</dd>
+					<dt>Opens</dt><dd>Profit and Loss Statement</dd></dl></article>
+				<article class="kpi"><h4><span class="ic">▭</span>Cash &amp; Bank Balance</h4>
+					<p class="what">Money in all bank and cash accounts on the To Date.</p>
+					<dl><dt>Calculation</dt><dd>Closing balance (debit − credit, all history up to To Date) of every Bank and Cash type account.</dd>
+					<dt>Opens</dt><dd>General Ledger filtered to those accounts</dd></dl></article>
+			</div>
+		</section>
+
+		<section id="tab-sales" style="--c1:#6366f1;--c2:#06b6d4">
+			<h2><span class="badge">S</span>Sales tab</h2>
+			<p class="lead">Built from submitted Sales Invoices and Sales Orders. Amounts are net (before tax). The granularity selector switches between daily, weekly, monthly, quarterly and yearly buckets; quarters and years follow your fiscal year.</p>
+			<div class="panel table-wrap"><table class="defs">
+				<thead><tr><th>Chart</th><th>What it shows</th><th>Click to</th></tr></thead>
+				<tbody>
+					<tr><td>Sales Trend</td><td>Per period: <b>Sales</b> bars and <b>Returns</b> bars (below zero), the <b>Net Sales</b> line, the <b>Prior net</b> line (same buckets in the comparison period) and a <b>3-period moving average</b> of net sales.</td><td class="muted">Open that period's Sales Invoices</td></tr>
+					<tr><td>Sales Orders vs Sales Invoices</td><td>Value ordered vs value billed per period: a gap means orders are waiting to be billed, or billing without an order.</td><td class="muted">n/a</td></tr>
+					<tr><td>Sales Returns</td><td>Credit-note value per period.</td><td class="muted">Open that period's return invoices</td></tr>
+					<tr><td>Top 10 Customers</td><td>Net sales by customer, highest first. The rest are grouped as "Others".</td><td class="muted">The customer's invoices</td></tr>
+					<tr><td>Top 10 Items</td><td>Net sales by item.</td><td class="muted">Item-wise Sales Register for the item</td></tr>
+					<tr><td>Sales by Item Group</td><td>Donut of net sales by item group (top 12 + Others).</td><td class="muted">Item-wise Sales Register for the group</td></tr>
+					<tr><td>Sales by Territory</td><td>Donut of net sales by the invoice's territory.</td><td class="muted">The territory's invoices</td></tr>
+					<tr><td>Sales by Sales Person</td><td>Net sales credited to each sales person by their Sales Team allocation %.</td><td class="muted">Sales Person-wise Transaction Summary</td></tr>
+					<tr><td>Sales by Branch</td><td>Only shown when Branch is an accounting dimension on Sales Invoice.</td><td class="muted">The branch's invoices</td></tr>
+				</tbody></table></div>
+			<h3>Report tables</h3>
+			<div class="panel table-wrap"><table class="defs">
+				<thead><tr><th>Table</th><th>Columns &amp; meaning</th></tr></thead>
+				<tbody>
+					<tr><td>Customer-wise</td><td>Invoices, sales, returns, net sales, contribution % of total, and current outstanding per customer.</td></tr>
+					<tr><td>Item-wise</td><td>Qty sold (stock UOM), average rate (net ÷ qty), net sales, number of customers, contribution %.</td></tr>
+					<tr><td>Sales Person Performance</td><td>Invoices and allocated net sales per sales person, with contribution %.</td></tr>
+					<tr><td>Monthly Comparison</td><td>Each month of the period vs the same month a year earlier, as a change in value and growth %.</td></tr>
+					<tr><td>Outstanding &amp; Aging</td><td>Per customer on To Date: outstanding, not yet due, and amounts overdue 0–30 / 31–60 / 61–90 / 91–120 / 121+ days, by due date. The total matches Accounts Receivable.</td></tr>
+					<tr><td>SO Fulfillment</td><td>Each sales order with its date, delivery date, amount, % delivered, % billed and status.</td></tr>
+					<tr><td>Returns &amp; Cancellations</td><td>Credit notes and cancelled invoices or orders in the period, with what they were returned against or amended from.</td></tr>
+				</tbody></table></div>
+		</section>
+
+		<section id="tab-purchase" style="--c1:#8b5cf6;--c2:#ec4899">
+			<h2><span class="badge">P</span>Purchase tab</h2>
+			<p class="lead">The same structure as Sales, on Purchase Invoices and Purchase Orders.</p>
+			<div class="panel table-wrap"><table class="defs">
+				<thead><tr><th>Chart</th><th>What it shows</th><th>Click to</th></tr></thead>
+				<tbody>
+					<tr><td>Purchase Trend</td><td>Purchases and debit-note returns as bars, with net, prior-period and 3-period average lines.</td><td class="muted">That period's Purchase Invoices</td></tr>
+					<tr><td>Purchase Orders vs Purchase Invoices</td><td>Value ordered vs value billed by suppliers per period.</td><td class="muted">n/a</td></tr>
+					<tr><td>Purchase Returns (Debit Notes)</td><td>Return value per period.</td><td class="muted">That period's debit notes</td></tr>
+					<tr><td>Top 10 Suppliers</td><td>Net purchases by supplier.</td><td class="muted">The supplier's invoices</td></tr>
+					<tr><td>Top 10 Purchased Items</td><td>Net purchases by item.</td><td class="muted">Item-wise Purchase Register</td></tr>
+					<tr><td>Purchases by Item Group</td><td>Donut of net purchases by item group.</td><td class="muted">Item-wise Purchase Register</td></tr>
+					<tr><td>Purchases by Branch</td><td>Only shown when Branch is an accounting dimension.</td><td class="muted">The branch's invoices</td></tr>
+				</tbody></table></div>
+			<h3>Report tables</h3>
+			<div class="panel table-wrap"><table class="defs">
+				<thead><tr><th>Table</th><th>Columns &amp; meaning</th></tr></thead>
+				<tbody>
+					<tr><td>Supplier-wise</td><td>Invoices, purchases, returns, net, share % and outstanding per supplier.</td></tr>
+					<tr><td>Item-wise</td><td>Qty, average rate, net, number of suppliers and share % per item.</td></tr>
+					<tr><td>PO Fulfillment</td><td>Each purchase order with required-by date, amount, % received, % billed and status.</td></tr>
+					<tr><td>Outstanding &amp; Aging</td><td>Payables per supplier in the same aging buckets as receivables. The total matches Accounts Payable.</td></tr>
+					<tr><td>Purchase Price Trend</td><td>Per item: first, last, minimum, maximum and weighted-average rate per stock UOM, plus % change from first to last. A falling price shows green.</td></tr>
+					<tr><td>Returns &amp; Cancellations</td><td>Debit notes and cancelled purchase invoices or orders in the period.</td></tr>
+				</tbody></table></div>
+		</section>
+
+		<section id="tab-inventory" style="--c1:#10b981;--c2:#06b6d4">
+			<h2><span class="badge">I</span>Inventory tab</h2>
+			<p class="lead">From the Stock Ledger. Moves between your own warehouses net to zero, so they are left out of company-wide inward/outward figures. When you filter by warehouse they are real receipts and issues for that warehouse, so they are included. Closing values always reconcile with Stock Balance.</p>
+			<div class="note" style="margin-bottom:16px"><b>Summary strip:</b> Opening value (before From Date) + Inward value − Outward value = Closing value, for the period.</div>
+			<div class="panel table-wrap"><table class="defs">
+				<thead><tr><th>Chart</th><th>What it shows</th><th>Click to</th></tr></thead>
+				<tbody>
+					<tr><td>Stock Movement</td><td>Inward and outward stock value per period (bars) and the closing stock value line.</td><td class="muted">Stock Ledger for that period</td></tr>
+					<tr><td>Stock Value by Warehouse</td><td>Value on hand per warehouse at To Date.</td><td class="muted">Stock Balance for the warehouse</td></tr>
+					<tr><td>Stock Value by Item Group</td><td>Donut of value on hand per item group.</td><td class="muted">Stock Balance for the group</td></tr>
+					<tr><td>Inventory Turnover by Item</td><td>Turnover (×) for the 10 items with the highest issued value. <span class="pill est">estimate</span></td><td class="muted">Stock Ledger for the item</td></tr>
+					<tr><td>Stock Aging (FIFO)</td><td>Value on hand split by age: 0–30, 31–60, 61–90, 91–180 and 181+ days. Stock on hand is matched to the most recent receipts first.</td><td class="muted">n/a</td></tr>
+				</tbody></table></div>
+			<h3>Report tables</h3>
+			<div class="panel table-wrap"><table class="defs">
+				<thead><tr><th>Table</th><th>Columns &amp; meaning</th></tr></thead>
+				<tbody>
+					<tr><td>Warehouse Summary</td><td>Items, opening, inward, outward and closing value, and closing qty per warehouse.</td></tr>
+					<tr><td>Item Stock &amp; Valuation</td><td>Per item and warehouse: opening, in, out and closing qty, valuation rate and closing value (same basis as Stock Balance).</td></tr>
+					<tr><td>Turnover</td><td>Opening and closing value, issued value, turnover (×) and days of stock (period days ÷ turnover).</td></tr>
+					<tr><td>Stock Aging</td><td>Qty, value, age of the oldest receipt, and value in each aging bucket.</td></tr>
+					<tr><td>Slow / Non-moving</td><td>Positions with no outward movement for 90+ days (<i>non-moving</i>: idle 180+ days), with last inward and outward dates.</td></tr>
+					<tr><td>Below Reorder Level</td><td>Actual and projected qty against the reorder level and reorder qty, and the shortfall. <span class="pill live">live</span></td></tr>
+					<tr><td>Batches</td><td>Batch, item, qty, manufacturing and expiry date, days left, and status (Expired / Expiring ≤30d / OK).</td></tr>
+					<tr><td>Serial Nos</td><td>Count of active serial numbers per item and warehouse.</td></tr>
+					<tr><td>Stock Reconciliations</td><td>Each reconciliation in the period with the qty and value difference it posted.</td></tr>
+					<tr><td>Stock Movement Ledger</td><td>The latest 500 Stock Ledger Entries, each linked to the entry and its voucher.</td></tr>
+				</tbody></table></div>
+		</section>
+
+		<section id="tab-accounting" style="--c1:#f59e0b;--c2:#f43f5e">
+			<h2><span class="badge">A</span>Accounting tab</h2>
+			<p class="lead">From the General Ledger (submitted, not cancelled, default or blank finance book). Cost center, project and dimension filters apply.</p>
+			<div class="note" style="margin-bottom:16px"><b>Balance Sheet strip</b> (on To Date): Total Assets, Total Liabilities, Equity, and Provisional Profit / Loss, which is profit not yet closed to equity. <b>Balance check</b> confirms Assets = Liabilities + Equity + Provisional Profit and shows <i>Balanced ✓</i>. The figures equal ERPNext's Balance Sheet.</div>
+			<div class="panel table-wrap"><table class="defs">
+				<thead><tr><th>Chart</th><th>What it shows</th><th>Click to</th></tr></thead>
+				<tbody>
+					<tr><td>Income vs Expenses</td><td>Income and expense bars per period, with the net profit line.</td><td class="muted">General Ledger for that period</td></tr>
+					<tr><td>Gross vs Net Profit</td><td>Gross profit (income − cost of goods sold) and net profit per period.</td><td class="muted">General Ledger for that period</td></tr>
+					<tr><td>Receivables vs Payables (balance)</td><td>Customer and supplier balances at the end of each period (Payment Ledger).</td><td class="muted">n/a</td></tr>
+					<tr><td>Cash Flow (Bank &amp; Cash)</td><td>Money in (green) and out (red) of bank and cash accounts per period, with the closing balance line.</td><td class="muted">n/a</td></tr>
+					<tr><td>Revenue by Account</td><td>Income per account, top 10.</td><td class="muted">General Ledger for the account</td></tr>
+					<tr><td>Expenses by Account</td><td>Expense per account, top 10.</td><td class="muted">General Ledger for the account</td></tr>
+					<tr><td>Cost Center Profitability</td><td>Income, expenses and profit per cost center.</td><td class="muted">n/a</td></tr>
+				</tbody></table></div>
+			<h3>Report tables</h3>
+			<div class="panel table-wrap"><table class="defs">
+				<thead><tr><th>Table</th><th>Columns &amp; meaning</th></tr></thead>
+				<tbody>
+					<tr><td>Profit &amp; Loss</td><td>Every income and expense account with an amount, its parent, and % of income. Totals equal the P&amp;L statement.</td></tr>
+					<tr><td>Balance Sheet</td><td>Asset, liability and equity account balances on To Date.</td></tr>
+					<tr><td>Cash Flow</td><td>Per bank or cash account: opening, inflow, outflow and closing balance.</td></tr>
+					<tr><td>GL Summary</td><td>Vouchers, GL entries, debit and credit by voucher type (debits always equal credits).</td></tr>
+					<tr><td>AR Aging / AP Aging</td><td>Customer and supplier outstanding by aging bucket.</td></tr>
+					<tr><td>Cost Center Profitability</td><td>Income, expenses, profit and margin % per cost center.</td></tr>
+				</tbody></table></div>
+		</section>
+
+		<section id="tab-insights" style="--c1:#3b82f6;--c2:#8b5cf6">
+			<h2><span class="badge">✦</span>Insights tab</h2>
+			<p class="lead">Advanced analytics on monthly history: the 24 complete months up to To Date. Forecasts and anomaly flags are <span class="pill est">estimates</span> from ledger history, not commitments.</p>
+			<div class="note" style="margin-bottom:16px"><b>Banner:</b> the Pareto summary, for example "8 of 12 customers make up 80% of net sales", and the forecast method used, or why there isn't enough data.</div>
+			<div class="panel table-wrap"><table class="defs">
+				<thead><tr><th>Chart</th><th>What it shows</th><th>Click to</th></tr></thead>
+				<tbody>
+					<tr><td>Monthly Net Sales &amp; Moving Averages</td><td>Net sales per month for 24 months, with 3- and 6-month moving averages to show the underlying trend.</td><td class="muted">That month's invoices</td></tr>
+					<tr><td>Year over Year</td><td>The last 12 months beside the same months a year earlier.</td><td class="muted">n/a</td></tr>
+					<tr><td>Sales Forecast <span class="pill est">estimate</span></td><td>The next 3 months, from Holt's linear smoothing fitted to the history, with a low–high band (±1.96 × error, widening each month). Needs 6+ months of sales.</td><td class="muted">n/a</td></tr>
+					<tr><td>Customer Pareto</td><td>Cumulative % of net sales as customers are added, largest first, with an 80% reference line.</td><td class="muted">The customer's invoices</td></tr>
+					<tr><td>Gross &amp; Net Margin % by Month</td><td>Gross and net margin per month (months with income only).</td><td class="muted">n/a</td></tr>
+				</tbody></table></div>
+			<h3>Report tables</h3>
+			<div class="panel table-wrap"><table class="defs">
+				<thead><tr><th>Table</th><th>Columns &amp; meaning</th></tr></thead>
+				<tbody>
+					<tr><td>Growth (PoP / YoY)</td><td>Net sales, returns, invoice count, purchases, income, expenses, gross and net profit, and margins. Each shows current, previous period, PoP %, same period last year and YoY %. Colour follows whether a rise is good for that metric.</td></tr>
+					<tr><td>Monthly Trend (MoM / YoY)</td><td>Each month's net sales with month-on-month %, year-on-year % and 3- and 6-month averages.</td></tr>
+					<tr><td>Pareto: Customers / Items</td><td>Contribution % and cumulative %, with class <b>A</b> for those making up the first 80% and <b>B/C</b> for the rest.</td></tr>
+					<tr><td>Top / Bottom Performers</td><td>Top 5 and bottom 5 customers and items by net sales, plus the fastest growing and most declining customers against the previous period.</td></tr>
+					<tr><td>Anomalies <span class="pill est">estimate</span></td><td>Days whose net sales or purchases are far from typical (≥ 2.5 robust z-score using median and MAD; needs 10+ active days). Also expense accounts whose monthly spend is ≥ 2.5σ <i>and</i> 50% above their prior-12-month average.</td></tr>
+				</tbody></table></div>
+		</section>
+
+		<section id="rules" style="--c1:#6366f1;--c2:#ec4899">
+			<h2><span class="badge">✓</span>Data rules &amp; reconciliation</h2>
+			<div class="grid2">
+				<div class="panel">
+					<h3 style="margin-top:0">Where the numbers come from</h3>
+					<ul style="margin:0;padding-left:18px">
+						<li><b>Sales / Purchases</b>: invoice and order items, amount in company currency before tax.</li>
+						<li><b>Receivables / Payables</b>: Payment Ledger (the source of AR/AP reports).</li>
+						<li><b>Profit &amp; balances</b>: General Ledger, excluding cancelled entries.</li>
+						<li><b>Stock</b>: Stock Ledger (value and qty, reconciliations included).</li>
+						<li>Each table returns at most 500 aggregated rows. Tables can be searched, sorted and paged, and export to <b>Excel</b> or <b>CSV</b>.</li>
+					</ul>
+				</div>
+				<div class="panel">
+					<h3 style="margin-top:0">Checked against ERPNext reports</h3>
+					<ul style="margin:0;padding-left:18px">
+						<li>Net Sales = Item-wise Sales Register / Sales Register</li>
+						<li>Total Purchase = Purchase Register</li>
+						<li>Receivables / Payables = Accounts Receivable / Payable</li>
+						<li>Stock value and qty = Stock Balance</li>
+						<li>Income / Expenses / Net Profit = Profit and Loss Statement</li>
+						<li>Balance check = Balance Sheet</li>
+					</ul>
+					<p style="margin:10px 0 0" class="muted">These checks run automatically: <code>bench --site &lt;site&gt; run-tests --module bi_dashboard.tests.test_bi_dashboard</code></p>
+				</div>
+			</div>
+		</section>
+
+		<footer>BI Dashboard (custom app <code>bi_dashboard</code>) · ERPNext / Frappe · Guide generated from the dashboard's own calculation code.</footer>
+	</main>
+</div>
+<script>
+(function () {
+	// theme toggle (light / dark / system), remembered per browser
+	const root = document.documentElement;
+	const btn = document.getElementById("themeToggle");
+	const order = ["system", "light", "dark"];
+	let mode = "system";
+	try { mode = localStorage.getItem("bi-guide-theme") || "system"; } catch (e) {}
+	const apply = () => {
+		if (mode === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", mode);
+		btn.textContent = "◐ " + mode[0].toUpperCase() + mode.slice(1);
+	};
+	apply();
+	btn.addEventListener("click", () => {
+		mode = order[(order.indexOf(mode) + 1) % order.length];
+		try { localStorage.setItem("bi-guide-theme", mode); } catch (e) {}
+		apply();
+	});
+
+	// live search across KPI cards and table rows
+	const q = document.getElementById("q");
+	const items = [...document.querySelectorAll(".kpi, table.defs tbody tr")];
+	q.addEventListener("input", () => {
+		const s = q.value.trim().toLowerCase();
+		items.forEach((el) => el.classList.toggle("hidden", !!s && !el.textContent.toLowerCase().includes(s)));
+	});
+})();
+</script>
+</body>
+</html>
