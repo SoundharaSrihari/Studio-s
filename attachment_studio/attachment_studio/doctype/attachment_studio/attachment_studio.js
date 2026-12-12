@@ -33,6 +33,26 @@ frappe.ui.form.on("Attachment Studio", {
 	},
 });
 
+// HTML attachments run in a sandbox with scripts on but without `allow-same-origin`, so the page
+// gets an opaque origin of its own: its scripts work (tabs, toggles, buttons), but they cannot read
+// the desk's cookies, storage or DOM, or call the API as the logged-in user. Popups may open links
+// in a normal tab; the page cannot navigate the desk itself, submit forms or show alert dialogs.
+const AS_HTML_SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox";
+
+// A srcdoc page takes its base URL from the page around it, so a link like `#section` would point
+// at the desk URL and load the desk inside the sandbox (where it, scriptless, asks to enable
+// JavaScript). `<base href="about:srcdoc">` keeps such links inside the attachment. A page that
+// sets its own <base> keeps it.
+function as_srcdoc(text) {
+	if (/<base[\s>]/i.test(text)) return text;
+	const base = '<base href="about:srcdoc">';
+	for (const tag of [/<head(\s[^>]*)?>/i, /<html(\s[^>]*)?>/i, /<!doctype[^>]*>/i]) {
+		const m = tag.exec(text);
+		if (m) return text.slice(0, m.index + m[0].length) + base + text.slice(m.index + m[0].length);
+	}
+	return base + text;
+}
+
 const AS_TYPES = {
 	Image: { icon: "image", cls: "image" },
 	PDF: { icon: "file-text", cls: "pdf" },
@@ -495,10 +515,10 @@ class AttachmentStudioView {
 				return;
 			case "HTML":
 				this.with_text(row, $p, (text) => {
-					// No `allow-scripts` and no `allow-same-origin`: the page renders but can run
-					// nothing and cannot reach the desk's session.
-					const frame = $(`<iframe class="as-frame" sandbox="" title="${esc(row.file_name)}"></iframe>`);
-					frame.attr("srcdoc", text);
+					const frame = $(
+						`<iframe class="as-frame" sandbox="${AS_HTML_SANDBOX}" title="${esc(row.file_name)}"></iframe>`
+					);
+					frame.attr("srcdoc", as_srcdoc(text));
 					$p.empty().append(frame);
 				});
 				return;
@@ -533,6 +553,37 @@ class AttachmentStudioView {
 
 	loading($p) {
 		$p.html(`<div class="as-spinner" role="status" aria-label="${__("Loading")}"></div>`);
+	}
+
+	// Opening /files/x.html directly would run the attachment's scripts on the desk's origin, as
+	// the logged-in user. Instead the new tab gets a script-free page that holds the attachment in
+	// the same sandbox as the preview. The tab is opened at once, inside the click, so popup
+	// blockers allow it, and pointed at that page once the file has loaded.
+	open_html(row) {
+		const win = window.open("", "_blank");
+		if (!win) return;
+		win.opener = null;
+		const esc = frappe.utils.escape_html;
+		const show = (text) => {
+			const page = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(row.file_name)}</title>
+				<style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style>
+				</head><body><iframe sandbox="${AS_HTML_SANDBOX}" title="${esc(row.file_name)}"
+				srcdoc="${esc(as_srcdoc(text))}"></iframe></body></html>`;
+			const url = URL.createObjectURL(new Blob([page], { type: "text/html" }));
+			win.location.replace(url);
+			setTimeout(() => URL.revokeObjectURL(url), 60 * 1000);
+		};
+		// Fetched whole, not from the preview cache, which keeps only the first 500 kB.
+		fetch(row.file, { credentials: "same-origin" })
+			.then((res) => {
+				if (!res.ok) throw new Error(res.statusText);
+				return res.text();
+			})
+			.then(show)
+			.catch(() => {
+				win.close();
+				frappe.show_alert({ message: __("This file couldn't be loaded."), indicator: "red" });
+			});
 	}
 
 	with_text(row, $p, done) {
@@ -720,6 +771,7 @@ class AttachmentStudioView {
 				return;
 			}
 			case "open":
+				if (row?.file_type === "HTML") return this.open_html(row);
 				return row && window.open(row.file, "_blank", "noopener");
 			case "download":
 				return row && this.download(row);
